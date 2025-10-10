@@ -51,32 +51,32 @@ Esse modelo elimina processos de conversão cambial, burocracias bancárias e ta
 
 ### 2.1.1. Porter's 5 Forces Model
 
-> Preencha aqui
+O *Nome* posiciona-se na interseção entre tecnologia (blockchain, bridges, stablecoins) e o mercado de doações/ONGs. De acordo com o relatório anual de The Giving Block, mais de US$ 1 bilhão em cryptocurrency foram doados para causas sociais em 2024, e cerca de 70% das maiores instituições listadas pela Forbes já aceitam doações em cripto, mostrando crescimento e demanda reais por transparência e inovação nesse setor. Esse cenário oferece vantagens técnicas, como rastreamento on-chain e rapidez nas transações, mas também apresenta dependências críticas — como emissores de stablecoins, infraestrutura cross-chain — e riscos relacionados à regulação e segurança.
 
 <div align="center">
 
 <sub>Figure 1 - Porter's 5 Forces Model</sub>
 
-<img src="" width="100%">
+<img src="assets/five-forces.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
 
-**Competitor Rivalry – High**<br>
-> Preencha aqui
+**Competitor Rivalry – Moderate**<br>
+O mercado já conta com grandes players, como The Giving Block, Giveth, Gitcoin, Every e Binance Charity, o que torna a concorrência intensa. A diferenciação ocorre principalmente por reputação, parcerias, taxas e segurança. Como as funcionalidades são facilmente replicáveis, a vantagem competitiva depende da confiança, do compliance e da atuação regional. Focar em integração local (ex.: PIX + BRZ), parcerias com exchanges nacionais e transparência on-chain pode posicionar a plataforma como líder regional em doações cripto no Brasil e América Latina.
 
 **Threat of new entrants – Moderate**<br>
-> Preencha aqui
+A entrada de novas plataformas de doação via blockchain é tecnicamente acessível, graças à disponibilidade de SDKs e soluções white-label. No entanto, conquistar confiança, garantir compliance regulatório (AML/KYC) e obter liquidez em stablecoins locais são barreiras relevantes. Plataformas como The Giving Block já têm grande presença e parcerias consolidadas, o que dificulta a entrada de novos competidores. Iniciar em nichos regionais, como o Brasil, aproveitando o uso de stablecoins locais (como o BRZ, da Transfero), pode reduzir atritos e criar vantagem competitiva.
 
 **Threat of substitute products – High**<br>
-> Preencha aqui
+As principais alternativas são métodos tradicionais de doação (transferências bancárias, cartões e plataformas como GoFundMe, Catarse e Giveth). Apesar da familiaridade desses meios, eles envolvem altas taxas e pouca transparência. Segundo o World Bank (2025), o custo médio global de remessas é de cerca de 6%, indicando espaço para soluções blockchain mais baratas e rastreáveis. O diferencial competitivo da plataforma está na redução de custos, transparência total das transações e simplicidade no uso.
 
 **Bargaining power of customers – High**<br>
-> Preencha aqui
+Os compradores incluem doadores e organizações beneficiadas. Doadores possuem várias alternativas (PIX, PayPal, crowdfunding ou outras DApps), enquanto as ONGs buscam liquidez imediata e integração contábil. Plataformas como Donorbox e The Giving Block mostram que soluções simples e confiáveis atraem mais instituições. Para reduzir o poder dos compradores, a plataforma deve oferecer benefícios exclusivos, como recebimento direto em stablecoins locais, dashboards de impacto e comprovantes, agregando valor e fidelizando usuários.
 
 **Supplier Bargaining Power – Moderate**<br>
-> Preencha aqui
+Os principais fornecedores são emissores de stablecoins (USDC, USDT, BRZ) e provedores de infraestrutura (bridges, exchanges e serviços de on/off-ramp como Coinbase Commerce e BitPay). Como poucos emissores concentram a maior parte da liquidez global, há dependência significativa dessas entidades (CoinMarketCap, 2025). Mudanças em políticas de compliance ou estabilidade das moedas podem impactar diretamente o sistema. A mitigação envolve diversificar stablecoins, utilizar múltiplas bridges (como Hop Exchange e Connext) e firmar parcerias estratégicas com provedores locais de liquidez.
 
 ### 2.1.2. SWOT Analysis of Partner Institution
 
