@@ -80,34 +80,45 @@ Os principais fornecedores são emissores de stablecoins (USDC, USDT, BRZ) e pro
 
 ### 2.1.2. SWOT Analysis of Partner Institution
 
-> Preencha aqui
+A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente interno e externo de uma organização, identificando forças e fraquezas internas, bem como oportunidades e ameaças externas. Essa análise é fundamental para compreender os fatores que podem influenciar o desepenho do *Nome*, desde a adoção por doadores e organizações até desafios regulatórios e tecnológicos. Ao mapear esses elementos, é possível direcionar estratégias que fortaleçam vantagens competitivas, minimizem riscos e aproveitem oportunidades emergentes no mercado.
 
 <div align="center">
 
 <sub>Figure 2 - Swot Analysis Model</sub>
 
-<img src="" width="100%">
+<img src="assets/swot-analysis.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
 
 **Strengths:**<br>
-
-> Preencha aqui
+- Transparência total: todas as transações são registradas on-chain, permitindo auditoria pública e maior confiança dos doadores.
+- Baixo custo de transação: uso de stablecoins e bridges reduz taxas em comparação a remessas e doações internacionais tradicionais.
+- Rapidez e acessibilidade: doações internacionais são processadas em minutos, sem intermediários bancários.
+- Foco regional estratégico: integração com PIX e stablecoin BRZ oferece vantagem competitiva no Brasil e América Latina.
+- Inovação e rastreabilidade: relatórios de impacto e comprovantes automáticos agregam valor às ONGs e aumentam engajamento.
 
 **Weaknesses:**<br>
-
-> Preencha aqui
+- Dependência de infraestrutura externa: emissores de stablecoins, bridges e provedores de liquidez são pontos críticos.
+- Barreiras regulatórias: incertezas sobre legislação de cripto e exigências de compliance (AML/KYC).
+- Confiança inicial limitada: o público geral ainda associa criptomoedas a riscos e volatilidade.
+- Necessidade de educação digital: ONGs e doadores podem ter pouca familiaridade com o uso de criptoativos.
+- Baixa diferenciação técnica: funcionalidades podem ser rapidamente replicadas por concorrentes maiores.
 
 **Opportunities:**<br>
-
-> Preencha aqui
+- Crescimento global: segundo relatórios como o The Giving Block Annual Report (2025), o volume de doações em cripto ultrapassou US$ 1 bilhão e continua crescendo.
+- Expansão regional: poucos players atuam com foco no Brasil e América Latina, o que abre espaço para liderança local.
+- Adoção de stablecoins locais: o uso do BRZ e parcerias com exchanges nacionais podem facilitar o acesso e reduzir barreiras.
+- Parcerias estratégicas: integração com ONGs, exchanges e plataformas de crowdfunding tradicionais pode ampliar alcance e credibilidade.
+- Demanda por transparência e rastreabilidade: governos e doadores valorizam soluções que comprovem o destino dos recursos.
 
 **Threats:**<br>
-
-> Preencha aqui
-
+- Concorrência consolidada: players como The Giving Block, Gitcoin e Binance Charity já têm reputação e parcerias globais.
+- Riscos regulatórios: mudanças nas regras para stablecoins e VASPs podem restringir operações.
+- Volatilidade de mercado: instabilidade em ativos digitais pode afetar confiança dos usuários.
+- Dependência tecnológica: falhas em bridges ou provedores podem interromper operações.
+- Preferência por canais tradicionais: parte dos doadores ainda opta por meios convencionais (bancos, cartões, PIX).
 
 ### 2.1.3. Solution
 
