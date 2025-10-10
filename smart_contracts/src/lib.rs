@@ -1,141 +1,57 @@
-#![cfg_attr(not(feature = "std"), no_std, no_main)]
+//! Arquivo: lib.rs
+//! Função: Ponto de entrada principal do smart contract Ink!.
+//!         Define a estrutura do contrato, integra módulos, declara a storage principal, métodos públicos, eventos e macros Ink!.
+//! Importância: É o arquivo que orquestra todo o funcionamento do contrato e expõe a API para os usuários.
+//! Responsável: Desenvolvedor 1
+
+/// Lista das funções públicas (#[ink(message)]) e privadas principais:
+/// - new() : Inicializa o contrato com valores padrão, configura a storage.
+/// - donate(to: AccountId, amount: Balance): Permite enviar doações para uma organização.
+///     Depende dos módulos donation.rs (lógica de doação) e access_control.rs (verificação de permissões).
+/// - get_balance(org: AccountId) -> Balance: Consulta o saldo de doações de uma organização.
+///     Depende do storage.rs para acesso aos dados.
+/// - withdraw(amount: Balance): Permite que a organização saque fundos. Requer controle de acesso.
+///
+/// Funções auxiliares internas para integração entre módulos e manutenção do estado.
 
 #[ink::contract]
-mod smart_contracts {
+mod donation_platform {
+    // Importar submódulos e dependências
+    use super::{
+        storage,
+        donation,
+        access_control,
+        errors,
+        events,
+        utils,
+    };
 
-    /// Defines the storage of your contract.
-    /// Add new fields to the below struct in order
-    /// to add new static storage fields to your contract.
     #[ink(storage)]
-    pub struct SmartContracts {
-        /// Stores a single `bool` value on the storage.
-        value: bool,
+    pub struct DonationPlatform {
+        // Declaração da storage principal integrando dados de storage.rs
     }
 
-    impl SmartContracts {
-        /// Constructor that initializes the `bool` value to the given `init_value`.
+    impl DonationPlatform {
         #[ink(constructor)]
-        pub fn new(init_value: bool) -> Self {
-            Self { value: init_value }
+        pub fn new() -> Self {
+            // Inicialização da storage e configurações iniciais
         }
 
-        /// Constructor that initializes the `bool` value to `false`.
-        ///j
-        /// Constructors can delegate to other constructors.
-        #[ink(constructor)]
-        pub fn default() -> Self {
-            Self::new(Default::default())
-        }
-
-        /// A message that can be called on instantiated contracts.
-        /// This one flips the value of the stored `bool` from `true`
-        /// to `false` and vice versa.
         #[ink(message)]
-        pub fn flip(&mut self) {
-            self.value = !self.value;
+        pub fn donate(&mut self, to: AccountId, amount: Balance) -> Result<(), errors::ContractError> {
+            // Chama função de donation.rs para processar doação
         }
 
-        /// Simply returns the current value of our `bool`.
         #[ink(message)]
-        pub fn get(&self) -> bool {
-            self.value
-        }
-    }
-
-    /// Unit tests in Rust are normally defined within such a `#[cfg(test)]`
-    /// module and test functions are marked with a `#[test]` attribute.
-    /// The below code is technically just normal Rust code.
-    #[cfg(test)]
-    mod tests {
-        /// Imports all the definitions from the outer scope so we can use them here.
-        use super::*;
-
-        /// We test if the default constructor does its job.
-        #[ink::test]
-        fn default_works() {
-            let smart_contracts = SmartContracts::default();
-            assert_eq!(smart_contracts.get(), false);
+        pub fn get_balance(&self, org: AccountId) -> Balance {
+            // Retorna saldo da organização consultando storage.rs
         }
 
-        /// We test a simple use case of our contract.
-        #[ink::test]
-        fn it_works() {
-            let mut smart_contracts = SmartContracts::new(false);
-            assert_eq!(smart_contracts.get(), false);
-            smart_contracts.flip();
-            assert_eq!(smart_contracts.get(), true);
-        }
-    }
-
-
-    /// This is how you'd write end-to-end (E2E) or integration tests for ink! contracts.
-    ///
-    /// When running these you need to make sure that you:
-    /// - Compile the tests with the `e2e-tests` feature flag enabled (`--features e2e-tests`)
-    /// - Are running a Substrate node which contains `pallet-contracts` in the background
-    #[cfg(all(test, feature = "e2e-tests"))]
-    mod e2e_tests {
-        /// Imports all the definitions from the outer scope so we can use them here.
-        use super::*;
-
-        /// A helper function used for calling contract messages.
-        use ink_e2e::ContractsBackend;
-
-        /// The End-to-End test `Result` type.
-        type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-
-        /// We test that we can upload and instantiate the contract using its default constructor.
-        #[ink_e2e::test]
-        async fn default_works(mut client: ink_e2e::Client<C, E>) -> E2EResult<()> {
-            // Given
-            let mut constructor = SmartContractsRef::default();
-
-            // When
-            let contract = client
-                .instantiate("smart_contracts", &ink_e2e::alice(), &mut constructor)
-                .submit()
-                .await
-                .expect("instantiate failed");
-            let call_builder = contract.call_builder::<SmartContracts>();
-
-            // Then
-            let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::alice(), &get).dry_run().await?;
-            assert!(matches!(get_result.return_value(), false));
-
-            Ok(())
+        #[ink(message)]
+        pub fn withdraw(&mut self, amount: Balance) -> Result<(), errors::ContractError> {
+            // Permite saque com verificação de access_control.rs
         }
 
-        /// We test that we can read and write a value from the on-chain contract.
-        #[ink_e2e::test]
-        async fn it_works(mut client: ink_e2e::Client<C, E>) -> E2EResult<()> {
-            // Given
-            let mut constructor = SmartContractsRef::new(false);
-            let contract = client
-                .instantiate("smart_contracts", &ink_e2e::bob(), &mut constructor)
-                .submit()
-                .await
-                .expect("instantiate failed");
-            let mut call_builder = contract.call_builder::<SmartContracts>();
-
-            let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::bob(), &get).dry_run().await?;
-            assert!(matches!(get_result.return_value(), false));
-
-            // When
-            let flip = call_builder.flip();
-            let _flip_result = client
-                .call(&ink_e2e::bob(), &flip)
-                .submit()
-                .await
-                .expect("flip failed");
-
-            // Then
-            let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::bob(), &get).dry_run().await?;
-            assert!(matches!(get_result.return_value(), true));
-
-            Ok(())
-        }
+        // Outras funções públicas e privadas integradas conforme necessidade
     }
 }
