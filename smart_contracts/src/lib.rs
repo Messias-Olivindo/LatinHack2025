@@ -20,7 +20,7 @@ mod smart_contracts {
         }
 
         /// Constructor that initializes the `bool` value to `false`.
-        ///
+        ///j
         /// Constructors can delegate to other constructors.
         #[ink(constructor)]
         pub fn default() -> Self {
