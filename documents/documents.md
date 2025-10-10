@@ -39,7 +39,11 @@
 
 # 1. Introduction
 
-> Preencha aqui
+A plataforma *Nome* tem como objetivo transformar a forma como projetos sociais recebem apoio em escala global. Por meio da utilização de tecnologia blockchain e stablecoins, o sistema busca tornar o processo de doações mais simples, ágil e transparente. Com apenas alguns cliques, qualquer pessoa pode contribuir para uma causa social, acompanhando de maneira precisa a destinação e a utilização dos recursos enviados.
+
+Todas as transações realizadas na plataforma são registradas em um sistema público e seguro, o que garante confiança, rastreabilidade e transparência em todo o fluxo de doações. Além disso, a aplicação propõe uma solução para um dos principais desafios das doações internacionais: o doador pode enviar recursos na stablecoin de sua preferência, como USDC ou USDT, enquanto a organização beneficiada recebe o valor diretamente em sua carteira digital, na stablecoin correspondente à moeda local, como o BRZ, no caso do Brasil.
+
+Esse modelo elimina processos de conversão cambial, burocracias bancárias e taxas intermediárias, assegurando que o valor máximo possível da doação chegue ao seu destino final. Dessa forma, a *Nome* estabelece um ambiente global de apoio a causas sociais, no qual cada doação é direta, auditável e voltada à geração de impacto social real.
 
 # 2. Application Overview
 
