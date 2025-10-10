@@ -8,7 +8,6 @@ rustup default nightly
 rustup update nightly
 ```
 
-
 ## 2. Adicionar target Wasm para Rust Nightly
 
 Compile contratos para WebAssembly (Wasm) com esse target:
@@ -17,7 +16,6 @@ Compile contratos para WebAssembly (Wasm) com esse target:
 rustup target add wasm32-unknown-unknown --toolchain nightly
 ```
 
-
 ## 3. Instalar `cargo-contract`
 
 Essa ferramenta auxilia o build, deploy e teste de contratos Ink!
@@ -25,7 +23,6 @@ Essa ferramenta auxilia o build, deploy e teste de contratos Ink!
 ```bash
 cargo install cargo-contract --force
 ```
-
 
 ### Verifique se a instalação foi bem sucedida:
 
@@ -61,4 +58,3 @@ cargo install cargo-contract --force
 sudo apt update
 sudo apt install build-essential clang pkg-config libssl-dev llvm libudev-dev
 ```
-
