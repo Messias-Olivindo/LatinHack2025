@@ -91,7 +91,7 @@ class ContractService {
       amountInDot = await currencyService.convertCurrency(amount, 'BRL', 'DOT');
     }
 
-    const txHash = `0x${Math.random().toString(16).substr(2, 40)}`;
+    const txHash = `0x${Math.random().toString(16).slice(2, 42)}`;
 
     // Simula delay da transação
     await new Promise(resolve => setTimeout(resolve, 4000));
