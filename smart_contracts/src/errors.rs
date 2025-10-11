@@ -4,7 +4,8 @@
 //! Importância: Essencial para garantir robustez e clareza no manuseio de exceções e validações.
 //! Responsável: Desenvolvedor 3
 
-#[derive(scale::Encode, scale::Decode, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
+#[derive(scale::Encode, scale::Decode)]
 #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
 pub enum ContractError {
     /// Erro ao tentar doar valor inválido (ex: zero)
