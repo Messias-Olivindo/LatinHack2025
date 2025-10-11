@@ -20,9 +20,6 @@ mod donation_platform {
     const MAX_NAME_LENGTH: usize = 100;
     const MAX_DONATION_HISTORY: usize = 20; // Reduzido para controle de custos de gás
     const MIN_DONATION_AMOUNT: Balance = 1;
-    // Limite diário de saque removido - sem limite
-    const MAX_WITHDRAWAL_PER_DAY: Balance = Balance::MAX;
-    const SECONDS_PER_DAY: u64 = 24 * 60 * 60;
 
     /// Evento emitido quando uma doação é recebida
     #[ink(event)]
@@ -99,8 +96,6 @@ mod donation_platform {
         pub balance: Balance,
         pub donations: Vec<DonationData>,
         pub status: OrganizationStatus,
-        pub last_withdrawal: Option<u64>, // Timestamp do último saque
-        pub withdrawals_today: Balance,    // Quantidade sacada hoje
     }
 
     #[ink(storage)]
@@ -703,7 +698,7 @@ mod donation_platform {
         }
 
         #[ink::test]
-        fn test_withdraw_daily_limit() {
+        fn test_withdraw_large_amount() {
             let admin = AccountId::from([1u8; 32]);
             let mut contract = DonationPlatform::new(admin);
             let accounts = ink::env::test::default_accounts::<DefaultEnvironment>();
@@ -715,20 +710,23 @@ mod donation_platform {
             ink::env::test::set_caller::<DefaultEnvironment>(admin);
             contract.approve_organization(accounts.alice, true).unwrap();
 
-            // Recebe doação suficiente para testar
-            let donation_amount = 2_000_000; // 2 unidades
+            // Recebe múltiplas doações para acumular saldo
             ink::env::test::set_caller::<DefaultEnvironment>(accounts.bob);
-            ink::env::test::set_value_transferred::<DefaultEnvironment>(donation_amount);
+            ink::env::test::set_value_transferred::<DefaultEnvironment>(5000);
             contract.donate(accounts.alice, None).unwrap();
 
-            // Verifica que o saldo está correto
-            let balance = contract.get_balance(accounts.alice);
-            assert_eq!(balance, donation_amount);
+            ink::env::test::set_value_transferred::<DefaultEnvironment>(3000);
+            contract.donate(accounts.alice, None).unwrap();
 
-            // Tenta sacar valor dentro do saldo (sem limite diário)
+            // Verifica que o saldo acumulado está correto
+            let balance = contract.get_balance(accounts.alice);
+            assert_eq!(balance, 8000);
+
+            // Pode sacar grande valor sem limite diário
             ink::env::test::set_caller::<DefaultEnvironment>(accounts.alice);
-            let result = contract.withdraw(500_000); // Valor dentro do saldo
+            let result = contract.withdraw(7000);
             assert!(result.is_ok());
+            assert_eq!(contract.get_balance(accounts.alice), 1000);
         }
 
         #[ink::test]
@@ -795,7 +793,7 @@ mod donation_platform {
 
         #[ink::test]
         fn test_pause_contract() {
-            let admin = AccountId::from([1u8; 32]);
+            let admin = AccountId::from([0xFF; 32]);
             let mut contract = DonationPlatform::new(admin);
             let accounts = ink::env::test::default_accounts::<DefaultEnvironment>();
 
