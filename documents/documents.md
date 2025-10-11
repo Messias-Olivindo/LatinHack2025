@@ -213,23 +213,126 @@ A persona de Lucas Andrade sintetiza o perfil de um profissional engajado, com f
 
 # 3. Application Project
 
-## 3.1. Architecture Diagram
+## 3.1. High-Fidelity Prototype
 
-> Preencha aqui a introdução
+O protótipo de alta fidelidade foi desenvolvido com o objetivo de representar a experiência real do usuário dentro da plataforma DonateChain, demonstrando o fluxo completo de uso — desde o cadastro até a conclusão de uma doação.
+
+Para o desenvolvimento da interface, utilizamos V0 da Vercel, uma ferramenta que permite a geração automática de componentes front-end em React com Next.js, garantindo agilidade e consistência visual. Após o design e ajustes de layout, o protótipo foi implementado e deployado para navegação e testes interativos.
 
 <div align="center">
 
-<sub>Figure 8 - Architecture diagram</sub>
+<sub>Figure 6 - Home and Login</sub>
 
-<img src="" width="100%">
+<img src="assets/tela-1.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
 
-## 3.2. High-Fidelity Prototype
+A tela inicial apresenta a proposta central da plataforma: transformar doações globais em impacto local. O usuário encontra botões de ação rápida para iniciar uma doação ou cadastrar uma organização. Abaixo, há uma explicação sobre os benefícios do uso da blockchain — destacando velocidade, transparência e alcance global. 
+
+Nas seguintes telas, o usuário insere suas informações básicas (nome, e-mail e senha). O foco é na simplicidade e segurança do processo, permitindo que novos doadores criem uma conta rapidamente e avancem para a personalização da experiência. Logo após, o usuário define suas preferências de doação, escolhendo o país, a stablecoin desejada (como USDC ou USDT) e áreas de interesse (educação, saúde, meio ambiente, etc.). Isso permite que o sistema recomende organizações alinhadas ao perfil e aos valores do doador. Em seguida, o usuário pode criar uma nova carteira digital automaticamente ou conectar uma já existente (por exemplo, via Metamask ou Trust Wallet). Essa integração com carteiras blockchain garante que as transações sejam seguras e auditáveis.
+
+<div align="center">
+
+<sub>Figure 7 - User Dashboard</sub>
+
+<img src="assets/tela-2.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+Após o login, o doador acessa seu painel principal, onde pode visualizar o total doado, número de organizações apoiadas e o histórico completo de transações na blockchain. Cada doação é registrada de forma rastreável, fortalecendo a confiança e a transparência.
+
+<div align="center">
+
+<sub>Figure 8 - Information Organization</sub>
+
+<img src="assets/tela-3.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+Cada organização possui uma página dedicada, com informações sobre sua missão, histórico, impacto e resultados alcançados. O usuário pode verificar valores já recebidos, número de apoiadores e métricas de impacto social antes de realizar uma doação.
+
+<div align="center">
+
+<sub>Figure 9 - Transaction</sub>
+
+<img src="assets/tela-4.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+Nesta tela, o doador escolhe a stablecoin de envio e o valor desejado. O sistema mostra em tempo real a conversão automática para a moeda local da organização (como BRL via BRZ). Um resumo da doação é exibido, incluindo taxa de rede e total recebido pela ONG.
+
+<div align="center">
+
+<sub>Figure 10 - Transaction Confirmation</sub>
+
+<img src="assets/tela-5.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+Após realizar a doação, o usuário visualiza a confirmação de sucesso com o hash da transação na blockchain, permitindo auditoria pública. Há também a opção de realizar uma nova doação ou acessar o histórico completo.
+
+O protótipo reflete a proposta de simplicidade, segurança e transparência do projeto DonateChain, garantindo que cada etapa da jornada do usuário seja intuitiva e auditável — fortalecendo o elo de confiança entre doadores e organizações sociais.
+
+# 4. Conclusions and Future Work
 
 > Preencha aqui
+
+# 5. References
+
+> Preencha aqui
+
+
+</div>
+
+<div align="center">
+
+<sub>Figure 6 - </sub>
+
+<img src="assets/tela-2.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+<div align="center">
+
+<sub>Figure 6 - </sub>
+
+<img src="assets/tela-3.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+<div align="center">
+
+<sub>Figure 6 - </sub>
+
+<img src="assets/tela-4.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
+
+<div align="center">
+
+<sub>Figure 6 - </sub>
+
+<img src="assets/tela-5.png" width="100%">
+
+<sup>Source: Material produced by the authors (2025)</sup>
+
+</div>
 
 
 # 4. Conclusions and Future Work
