@@ -195,17 +195,19 @@ A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente in
 
 ## 2.2. Personas
 
-> Preencha aqui a introdução
+A criação da persona tem como objetivo representar de forma clara o perfil do público-alvo da plataforma. A persona abaixo foi desenvolvida com base no contexto de organizações sociais que buscam modernizar seus processos de captação de recursos e torná-los mais transparentes e eficientes por meio da tecnologia blockchain e das stablecoins.
 
 <div align="center">
 
 <sub>Figure 5 - Persona 1</sub>
 
-<img src="" width="100%">
+<img src="assets/persona-lucas.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
+
+A persona de Lucas Andrade sintetiza o perfil de um profissional engajado, com foco em impacto social e interesse em inovação tecnológica. Sua rotina e desafios refletem as dificuldades enfrentadas por diversas ONGs no Brasil, especialmente quanto à burocracia e falta de transparência nas doações internacionais. Com base nesse perfil, a solução proposta busca atender às suas principais demandas — simplicidade, segurança, rastreabilidade e integração local — garantindo aderência às reais necessidades do público e contribuindo para o sucesso do projeto.
 
 # 3. Application Project
 
