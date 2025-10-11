@@ -262,7 +262,7 @@ router.get('/:id/donations', async (req, res) => {
 });
 
 // GET /api/organizations/categories - Listar categorias disponíveis
-router.get('/meta/categories', (req, res) => {
+router.get('/categories', (req, res) => {
   const categories = [
     { value: 'educacao', label: 'Educação', icon: '🎓' },
     { value: 'saude', label: 'Saúde', icon: '🏥' },
