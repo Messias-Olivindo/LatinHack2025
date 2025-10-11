@@ -38,11 +38,11 @@
 
 # 1. Introduction
 
-A plataforma DonateChain tem como objetivo transformar a forma como projetos sociais recebem apoio em escala global. Por meio da utilização de tecnologia blockchain e stablecoins, o sistema busca tornar o processo de doações mais simples, ágil e transparente. Com apenas alguns cliques, qualquer pessoa pode contribuir para uma causa social, acompanhando de maneira precisa a destinação e a utilização dos recursos enviados.
+The *DonateChain* platform aims to transform the way social projects receive support on a global scale. Through the use of blockchain technology and stablecoins, the system seeks to make the donation process simpler, faster, and more transparent. With just a few clicks, anyone can contribute to a social cause while precisely tracking how the donated funds are allocated and used.
 
-Todas as transações realizadas na plataforma são registradas em um sistema público e seguro, o que garante confiança, rastreabilidade e transparência em todo o fluxo de doações. Além disso, a aplicação propõe uma solução para um dos principais desafios das doações internacionais: o doador pode enviar recursos na stablecoin de sua preferência, como USDC ou USDT, enquanto a organização beneficiada recebe o valor diretamente em sua carteira digital, na stablecoin correspondente à moeda local, como o BRZ, no caso do Brasil.
+All transactions carried out on the platform are recorded in a public and secure system, ensuring trust, traceability, and transparency throughout the entire donation process. Furthermore, the application addresses one of the main challenges of international donations: the donor can send funds using the stablecoin of their choice, such as USDC or USDT, while the recipient organization receives the amount directly in its digital wallet, in the stablecoin corresponding to the local currency — such as BRZ in the case of Brazil.
 
-Esse modelo elimina processos de conversão cambial, burocracias bancárias e taxas intermediárias, assegurando que o valor máximo possível da doação chegue ao seu destino final. Dessa forma, o DonateChain estabelece um ambiente global de apoio a causas sociais, no qual cada doação é direta, auditável e voltada à geração de impacto social real.
+This model eliminates currency conversion processes, banking bureaucracy, and intermediary fees, ensuring that the maximum possible value of the donation reaches its final destination. In this way, *DonateChain* establishes a global environment for supporting social causes, where each donation is direct, auditable, and focused on generating real social impact.
 
 # 2. Application Overview
 
@@ -50,7 +50,7 @@ Esse modelo elimina processos de conversão cambial, burocracias bancárias e ta
 
 ### 2.1.1. Porter's 5 Forces Model
 
-O DonateChain posiciona-se na interseção entre tecnologia (blockchain, bridges, stablecoins) e o mercado de doações/ONGs. De acordo com o relatório anual de The Giving Block, mais de US$ 1 bilhão em cryptocurrency foram doados para causas sociais em 2024, e cerca de 70% das maiores instituições listadas pela Forbes já aceitam doações em cripto, mostrando crescimento e demanda reais por transparência e inovação nesse setor. Esse cenário oferece vantagens técnicas, como rastreamento on-chain e rapidez nas transações, mas também apresenta dependências críticas — como emissores de stablecoins, infraestrutura cross-chain — e riscos relacionados à regulação e segurança.
+*DonateChain* is positioned at the intersection of technology (blockchain, bridges, stablecoins) and the donation/NGO market. According to The Giving Block’s Annual Report, more than US$ 1 billion in cryptocurrency was donated to social causes in 2024, and about 70% of the largest institutions listed by Forbes already accept crypto donations—demonstrating real growth and demand for transparency and innovation in this sector. This scenario offers technical advantages, such as on-chain tracking and fast transactions, but also presents critical dependencies—such as stablecoin issuers, cross-chain infrastructure, and regulatory and security risks.
 
 <div align="center">
 
@@ -63,23 +63,23 @@ O DonateChain posiciona-se na interseção entre tecnologia (blockchain, bridges
 </div>
 
 **Competitor Rivalry – Moderate**<br>
-O mercado já conta com grandes players, como The Giving Block, Giveth, Gitcoin, Every e Binance Charity, o que torna a concorrência intensa. A diferenciação ocorre principalmente por reputação, parcerias, taxas e segurança. Como as funcionalidades são facilmente replicáveis, a vantagem competitiva depende da confiança, do compliance e da atuação regional. Focar em integração local (ex.: PIX + BRZ), parcerias com exchanges nacionais e transparência on-chain pode posicionar a plataforma como líder regional em doações cripto no Brasil e América Latina.
+The market already includes major players such as The Giving Block, Giveth, Gitcoin, Every, and Binance Charity, making competition intense. Differentiation mainly relies on reputation, partnerships, fees, and security. Since many features are easily replicable, competitive advantage depends on trust, compliance, and regional presence. Focusing on local integration (e.g., PIX + BRZ), partnerships with national exchanges, and on-chain transparency can position DonateChain as a regional leader in crypto donations across Brazil and Latin America.
 
 **Threat of new entrants – Moderate**<br>
-A entrada de novas plataformas de doação via blockchain é tecnicamente acessível, graças à disponibilidade de SDKs e soluções white-label. No entanto, conquistar confiança, garantir compliance regulatório (AML/KYC) e obter liquidez em stablecoins locais são barreiras relevantes. Plataformas como The Giving Block já têm grande presença e parcerias consolidadas, o que dificulta a entrada de novos competidores. Iniciar em nichos regionais, como o Brasil, aproveitando o uso de stablecoins locais (como o BRZ, da Transfero), pode reduzir atritos e criar vantagem competitiva.
+Launching new blockchain-based donation platforms is technically accessible due to the availability of SDKs and white-label solutions. However, gaining trust, ensuring regulatory compliance (AML/KYC), and obtaining liquidity in local stablecoins are significant barriers. Platforms like The Giving Block already have strong partnerships and brand presence, making entry challenging. Starting in regional niches, such as Brazil, by leveraging local stablecoins (like BRZ from Transfero), can reduce friction and create a competitive advantage.
 
 **Threat of substitute products – High**<br>
-As principais alternativas são métodos tradicionais de doação (transferências bancárias, cartões e plataformas como GoFundMe, Catarse e Giveth). Apesar da familiaridade desses meios, eles envolvem altas taxas e pouca transparência. Segundo o World Bank (2025), o custo médio global de remessas é de cerca de 6%, indicando espaço para soluções blockchain mais baratas e rastreáveis. O diferencial competitivo da plataforma está na redução de custos, transparência total das transações e simplicidade no uso.
+The main alternatives are traditional donation methods (bank transfers, credit cards, and platforms such as GoFundMe, Catarse, and Giveth). While these methods are familiar, they involve high fees and low transparency. According to the World Bank (2025), the global average remittance cost is around 6%, highlighting the opportunity for cheaper, more traceable blockchain solutions. DonateChain’s competitive edge lies in cost reduction, full transparency of transactions, and ease of use.
 
 **Bargaining power of customers – High**<br>
-Os compradores incluem doadores e organizações beneficiadas. Doadores possuem várias alternativas (PIX, PayPal, crowdfunding ou outras DApps), enquanto as ONGs buscam liquidez imediata e integração contábil. Plataformas como Donorbox e The Giving Block mostram que soluções simples e confiáveis atraem mais instituições. Para reduzir o poder dos compradores, a plataforma deve oferecer benefícios exclusivos, como recebimento direto em stablecoins locais, dashboards de impacto e comprovantes, agregando valor e fidelizando usuários.
+Customers include donors and beneficiary organizations. Donors have many options (PIX, PayPal, crowdfunding, or other DApps), while NGOs seek immediate liquidity and accounting integration. Platforms like Donorbox and The Giving Block demonstrate that simple and reliable solutions attract more institutions. To reduce customer power, DonateChain must offer exclusive benefits, such as direct receipt in local stablecoins, impact dashboards, and transaction proofs, thereby adding value and building loyalty.
 
 **Supplier Bargaining Power – Moderate**<br>
-Os principais fornecedores são emissores de stablecoins (USDC, USDT, BRZ) e provedores de infraestrutura (bridges, exchanges e serviços de on/off-ramp como Coinbase Commerce e BitPay). Como poucos emissores concentram a maior parte da liquidez global, há dependência significativa dessas entidades (CoinMarketCap, 2025). Mudanças em políticas de compliance ou estabilidade das moedas podem impactar diretamente o sistema. A mitigação envolve diversificar stablecoins, utilizar múltiplas bridges (como Hop Exchange e Connext) e firmar parcerias estratégicas com provedores locais de liquidez.
+The main suppliers are stablecoin issuers (USDC, USDT, BRZ) and infrastructure providers (bridges, exchanges, and on/off-ramp services like Coinbase Commerce and BitPay). Since a few issuers control most of the global liquidity (CoinMarketCap, 2025), there is significant dependence on these entities. Changes in compliance policies or currency stability can directly impact the system. Mitigation strategies include diversifying stablecoins, using multiple bridges (such as Hop Exchange and Connext), and forming strategic partnerships with local liquidity providers.
 
 ### 2.1.2. SWOT Analysis of Partner Institution
 
-A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente interno e externo de uma organização, identificando forças e fraquezas internas, bem como oportunidades e ameaças externas. Essa análise é fundamental para compreender os fatores que podem influenciar o desepenho do DonateChain, desde a adoção por doadores e organizações até desafios regulatórios e tecnológicos. Ao mapear esses elementos, é possível direcionar estratégias que fortaleçam vantagens competitivas, minimizem riscos e aproveitem oportunidades emergentes no mercado.
+The SWOT analysis is a strategic tool used to evaluate the internal and external environment of an organization, identifying internal strengths and weaknesses as well as external opportunities and threats. This analysis is essential to understand the factors that can influence DonateChain’s performance — from donor and organization adoption to regulatory and technological challenges. By mapping these elements, it becomes possible to guide strategies that strengthen competitive advantages, minimize risks, and leverage emerging opportunities in the market.
 
 <div align="center">
 
@@ -92,54 +92,54 @@ A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente in
 </div>
 
 **Strengths:**<br>
-- Transparência total: todas as transações são registradas on-chain, permitindo auditoria pública e maior confiança dos doadores.
-- Baixo custo de transação: uso de stablecoins e bridges reduz taxas em comparação a remessas e doações internacionais tradicionais.
-- Rapidez e acessibilidade: doações internacionais são processadas em minutos, sem intermediários bancários.
-- Foco regional estratégico: integração com PIX e stablecoin BRZ oferece vantagem competitiva no Brasil e América Latina.
-- Inovação e rastreabilidade: relatórios de impacto e comprovantes automáticos agregam valor às ONGs e aumentam engajamento.
+- **Full transparency:** all transactions are recorded on-chain, allowing public auditing and increasing donor trust.
+- **Low transaction cost:** the use of stablecoins and bridges reduces fees compared to traditional international transfers and donations.
+- **Speed and accessibility:** international donations are processed within minutes, with no banking intermediaries.
+- **Strategic regional focus:** integration with PIX and the BRZ stablecoin provides a competitive edge in Brazil and Latin America.
+- **Innovation and traceability:** automated impact reports and receipts add value for NGOs and boost engagement.
 
 **Weaknesses:**<br>
-- Dependência de infraestrutura externa: emissores de stablecoins, bridges e provedores de liquidez são pontos críticos.
-- Barreiras regulatórias: incertezas sobre legislação de cripto e exigências de compliance (AML/KYC).
-- Confiança inicial limitada: o público geral ainda associa criptomoedas a riscos e volatilidade.
-- Necessidade de educação digital: ONGs e doadores podem ter pouca familiaridade com o uso de criptoativos.
-- Baixa diferenciação técnica: funcionalidades podem ser rapidamente replicadas por concorrentes maiores.
+- **Dependence on external infrastructure:** stablecoin issuers, bridges, and liquidity providers are critical points of reliance.
+- **Regulatory barriers:** uncertainties regarding crypto legislation and compliance requirements (AML/KYC).
+- **Limited initial trust:** the general public still associates cryptocurrencies with risk and volatility.
+- **Need for digital education:** NGOs and donors may have limited familiarity with using crypto assets.
+- **Low technical differentiation:** functionalities can be quickly replicated by larger competitors.
 
 **Opportunities:**<br>
-- Crescimento global: segundo relatórios como o The Giving Block Annual Report (2025), o volume de doações em cripto ultrapassou US$ 1 bilhão e continua crescendo.
-- Expansão regional: poucos players atuam com foco no Brasil e América Latina, o que abre espaço para liderança local.
-- Adoção de stablecoins locais: o uso do BRZ e parcerias com exchanges nacionais podem facilitar o acesso e reduzir barreiras.
-- Parcerias estratégicas: integração com ONGs, exchanges e plataformas de crowdfunding tradicionais pode ampliar alcance e credibilidade.
-- Demanda por transparência e rastreabilidade: governos e doadores valorizam soluções que comprovem o destino dos recursos.
+- **Global growth:** according to reports such as The Giving Block Annual Report (2025), crypto donations have surpassed US$ 1 billion and continue to grow.
+- **Regional expansion:** few players focus on Brazil and Latin America, creating room for local leadership.
+- **Adoption of local stablecoins:** using BRZ and forming partnerships with national exchanges can improve access and reduce barriers.
+- **Strategic partnerships:** integration with NGOs, exchanges, and traditional crowdfunding platforms can expand reach and credibility.
+- **Demand for transparency and traceability:** governments and donors increasingly value solutions that prove how funds are used.
 
 **Threats:**<br>
-- Concorrência consolidada: players como The Giving Block, Gitcoin e Binance Charity já têm reputação e parcerias globais.
-- Riscos regulatórios: mudanças nas regras para stablecoins e VASPs podem restringir operações.
-- Volatilidade de mercado: instabilidade em ativos digitais pode afetar confiança dos usuários.
-- Dependência tecnológica: falhas em bridges ou provedores podem interromper operações.
-- Preferência por canais tradicionais: parte dos doadores ainda opta por meios convencionais (bancos, cartões, PIX).
+- **Established competition:** players like The Giving Block, Gitcoin, and Binance Charity already hold strong reputations and global partnerships.
+- **Regulatory risks:** changes in rules for stablecoins and VASPs could restrict operations.
+- **Market volatility:** instability in digital assets can affect user confidence.
+- **Technological dependence:** failures in bridges or service providers could disrupt operations.
+- **Preference for traditional channels:** some donors still favor conventional methods (banks, credit cards, PIX).
 
 ### 2.1.3. Solution
 
-Esta seção apresenta a proposta de solução desenvolvida para enfrentar os principais desafios identificados no processo de doações internacionais. O foco está em criar um sistema que una eficiência técnica, segurança e transparência, utilizando a tecnologia blockchain como base para rastrear transações, automatizar operações e reduzir custos.
+This section presents the proposed solution developed to address the main challenges identified in the international donation process. The focus is on creating a system that combines technical efficiency, security, and transparency, using blockchain technology as the foundation to track transactions, automate operations, and reduce costs.
 
 **Problem to be solved:** <br> 
-Dificuldade em realizar doações internacionais de forma rápida, transparente e com baixo custo. O modelo atual depende de intermediários financeiros, enfrenta altas taxas de conversão cambial e falta de rastreabilidade sobre o uso dos recursos.
+Difficulty in making international donations quickly, transparently, and at a low cost. The current model depends on financial intermediaries, faces high currency conversion fees, and lacks traceability regarding how resources are used.
 
 **Available data:** <br> 
-Foram analisadas informações de plataformas de doações em cripto, como The Giving Block e Gitcoin, dados sobre custos de remessas internacionais do World Bank e uso de stablecoins como USDC, USDT e BRZ, além de diretrizes regulatórias sobre transações digitais.
+Information from crypto donation platforms such as The Giving Block and Gitcoin was analyzed, along with data on international remittance costs from the World Bank and the use of stablecoins such as USDC, USDT, and BRZ, as well as regulatory guidelines for digital transactions.
 
 **Proposed solution:** <br> 
-Desenvolvimento de uma plataforma baseada em tecnologia blockchain e smart contracts que permite doações internacionais com stablecoins. O sistema registra todas as transações em rede pública, garantindo transparência, segurança e rastreabilidade.
+Development of a platform based on blockchain technology and smart contracts that enables international donations using stablecoins. The system records all transactions on a public network, ensuring transparency, security, and traceability.
 
 **How to use the solution:** <br> 
-O doador acessa a plataforma, seleciona uma ONG cadastrada, escolhe a stablecoin de preferência e confirma a transação via carteira digital. A organização recebe automaticamente o valor na stablecoin equivalente à moeda local.
+The donor accesses the platform, selects a registered NGO, chooses the preferred stablecoin, and confirms the transaction through a digital wallet. The organization automatically receives the amount in the stablecoin equivalent to its local currency.
 
 **Expected benefits:** <br>
-Redução de custos e tempo de transação, aumento da transparência no uso dos recursos, fortalecimento da confiança entre doadores e organizações e incentivo ao uso de tecnologias financeiras mais acessíveis e seguras.
+Reduction in transaction costs and processing time, increased transparency in the use of resources, strengthened trust between donors and organizations, and encouragement of the use of more accessible and secure financial technologies.
 
 **Success criteria and how it will be evaluated:** <br>
-A solução será considerada bem-sucedida se demonstrar funcionamento correto dos contratos inteligentes, redução significativa nas taxas e prazos de doação, e validação positiva por parte de usuários e ONGs em testes de usabilidade.
+The solution will be considered successful if it demonstrates the correct functioning of smart contracts, a significant reduction in donation fees and processing times, and positive validation from users and NGOs in usability testing.
 
 ### 2.1.4. Value Proposition Canvas
 
@@ -196,7 +196,7 @@ A solução será considerada bem-sucedida se demonstrar funcionamento correto d
 
 ## 2.2. Personas
 
-A criação da persona tem como objetivo representar de forma clara o perfil do público-alvo da plataforma. A persona abaixo foi desenvolvida com base no contexto de organizações sociais que buscam modernizar seus processos de captação de recursos e torná-los mais transparentes e eficientes por meio da tecnologia blockchain e das stablecoins.
+The creation of the persona aims to clearly represent the target audience profile of the platform. The persona below was developed based on the context of social organizations seeking to modernize their fundraising processes and make them more transparent and efficient through the use of blockchain technology and stablecoins.
 
 <div align="center">
 
@@ -208,15 +208,15 @@ A criação da persona tem como objetivo representar de forma clara o perfil do 
 
 </div>
 
-A persona de Lucas Andrade sintetiza o perfil de um profissional engajado, com foco em impacto social e interesse em inovação tecnológica. Sua rotina e desafios refletem as dificuldades enfrentadas por diversas ONGs no Brasil, especialmente quanto à burocracia e falta de transparência nas doações internacionais. Com base nesse perfil, a solução proposta busca atender às suas principais demandas — simplicidade, segurança, rastreabilidade e integração local — garantindo aderência às reais necessidades do público e contribuindo para o sucesso do projeto.
+The persona of Lucas Andrade represents an engaged professional focused on social impact and interested in technological innovation. His daily routine and challenges reflect the difficulties faced by many NGOs in Brazil, especially regarding bureaucracy and the lack of transparency in international donations. Based on this profile, the proposed solution seeks to address his main needs — simplicity, security, traceability, and local integration — ensuring alignment with the real demands of the target audience and contributing to the overall success of the project.
 
 # 3. Application Project
 
 ## 3.1. High-Fidelity Prototype
 
-O protótipo de alta fidelidade foi desenvolvido com o objetivo de representar a experiência real do usuário dentro da plataforma DonateChain, demonstrando o fluxo completo de uso — desde o cadastro até a conclusão de uma doação.
+The high-fidelity prototype was developed to represent the real user experience within the DonateChain platform, demonstrating the complete user flow — from registration to the completion of a donation.
 
-Para o desenvolvimento da interface, utilizamos V0 da Vercel, uma ferramenta que permite a geração automática de componentes front-end em React com Next.js, garantindo agilidade e consistência visual. Após o design e ajustes de layout, o protótipo foi implementado e deployado para navegação e testes interativos.
+For the interface development, we used V0 by Vercel, a tool that enables the automatic generation of front-end components in React with Next.js, ensuring agility and visual consistency. After designing and adjusting the layout, the prototype was implemented and deployed for navigation and interactive testing.
 
 <div align="center">
 
@@ -228,9 +228,9 @@ Para o desenvolvimento da interface, utilizamos V0 da Vercel, uma ferramenta que
 
 </div>
 
-A tela inicial apresenta a proposta central da plataforma: transformar doações globais em impacto local. O usuário encontra botões de ação rápida para iniciar uma doação ou cadastrar uma organização. Abaixo, há uma explicação sobre os benefícios do uso da blockchain — destacando velocidade, transparência e alcance global. 
+The home screen presents the core purpose of the platform: transforming global donations into local impact. The user finds quick action buttons to start a donation or register an organization. Below, there is a brief explanation of the benefits of using blockchain — emphasizing speed, transparency, and global reach.
 
-Nas seguintes telas, o usuário insere suas informações básicas (nome, e-mail e senha). O foco é na simplicidade e segurança do processo, permitindo que novos doadores criem uma conta rapidamente e avancem para a personalização da experiência. Logo após, o usuário define suas preferências de doação, escolhendo o país, a stablecoin desejada (como USDC ou USDT) e áreas de interesse (educação, saúde, meio ambiente, etc.). Isso permite que o sistema recomende organizações alinhadas ao perfil e aos valores do doador. Em seguida, o usuário pode criar uma nova carteira digital automaticamente ou conectar uma já existente (por exemplo, via Metamask ou Trust Wallet). Essa integração com carteiras blockchain garante que as transações sejam seguras e auditáveis.
+In the following screens, the user enters basic information (name, email, and password). The focus is on simplicity and security, allowing new donors to create an account quickly and proceed to personalize their experience. Next, the user defines donation preferences by selecting the country, the desired stablecoin (such as USDC or USDT), and areas of interest (education, health, environment, etc.). This allows the system to recommend organizations aligned with the donor’s profile and values. Then, the user can either create a new digital wallet automatically or connect an existing one (for example, via MetaMask or Trust Wallet). This blockchain wallet integration ensures that all transactions are secure and auditable.
 
 <div align="center">
 
@@ -242,7 +242,7 @@ Nas seguintes telas, o usuário insere suas informações básicas (nome, e-mail
 
 </div>
 
-Após o login, o doador acessa seu painel principal, onde pode visualizar o total doado, número de organizações apoiadas e o histórico completo de transações na blockchain. Cada doação é registrada de forma rastreável, fortalecendo a confiança e a transparência.
+After logging in, the donor accesses the main dashboard, where they can view the total amount donated, the number of supported organizations, and the complete transaction history on the blockchain. Each donation is recorded in a traceable manner, reinforcing trust and transparency.
 
 <div align="center">
 
@@ -254,7 +254,7 @@ Após o login, o doador acessa seu painel principal, onde pode visualizar o tota
 
 </div>
 
-Cada organização possui uma página dedicada, com informações sobre sua missão, histórico, impacto e resultados alcançados. O usuário pode verificar valores já recebidos, número de apoiadores e métricas de impacto social antes de realizar uma doação.
+Each organization has a dedicated page displaying information about its mission, background, impact, and achieved results. The user can verify amounts already received, the number of supporters, and social impact metrics before making a donation.
 
 <div align="center">
 
@@ -266,7 +266,7 @@ Cada organização possui uma página dedicada, com informações sobre sua miss
 
 </div>
 
-Nesta tela, o doador escolhe a stablecoin de envio e o valor desejado. O sistema mostra em tempo real a conversão automática para a moeda local da organização (como BRL via BRZ). Um resumo da doação é exibido, incluindo taxa de rede e total recebido pela ONG.
+On the donation screen, the donor selects the stablecoin and amount to send. The system shows real-time automatic conversion to the organization’s local currency (such as BRL via BRZ). A donation summary is displayed, including the network fee and the total amount received by the NGO.
 
 <div align="center">
 
@@ -278,9 +278,9 @@ Nesta tela, o doador escolhe a stablecoin de envio e o valor desejado. O sistema
 
 </div>
 
-Após realizar a doação, o usuário visualiza a confirmação de sucesso com o hash da transação na blockchain, permitindo auditoria pública. Há também a opção de realizar uma nova doação ou acessar o histórico completo.
+After completing the donation, the user sees a success confirmation screen with the blockchain transaction hash, enabling public auditing. There is also an option to make a new donation or access the full donation history.
 
-O protótipo reflete a proposta de simplicidade, segurança e transparência do projeto DonateChain, garantindo que cada etapa da jornada do usuário seja intuitiva e auditável — fortalecendo o elo de confiança entre doadores e organizações sociais.
+The prototype reflects the DonateChain project’s core values of simplicity, security, and transparency, ensuring that each stage of the user journey is intuitive and verifiable — strengthening the bond of trust between donors and social organizations.
 
 # 4. Conclusions and Future Work
 
