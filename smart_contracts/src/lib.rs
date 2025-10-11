@@ -4,34 +4,73 @@
 //! Importância: Orquestra o funcionamento do contrato e expõe a API para os usuários finais.
 //! Responsável: Desenvolvedor 1
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(not(feature = "std"), no_std, no_main)]
 
 // Declaração dos módulos
-mod storage;
-mod donation;
-mod access_control;
 mod errors;
-mod events;
-mod utils;
 
 #[ink::contract]
 mod donation_platform {
     use ink::prelude::string::String;
-    use ink_env::AccountId;
-    use ink_env::Balance;
+    use ink::prelude::vec::Vec;
+    use ink::storage::Mapping;
+    use crate::errors::ContractError;
 
-    // Importar módulos criados
-    use crate::{
-        storage::Storage,
-        donation::Donation,
-        access_control::AccessControl,
-        errors::ContractError,
-        events::{DonationReceived, Withdrawal, OrganizationRegistered},
-    };
+    /// Dados de uma doação individual
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
+    #[derive(scale::Encode, scale::Decode)]
+    #[derive(ink::storage::traits::StorageLayout)]
+    pub struct DonationData {
+        pub from: AccountId,
+        pub amount: Balance,
+        pub timestamp: u64,
+    }
+
+    /// Dados completos de uma organização
+    #[derive(Debug, Clone, PartialEq, Eq, Default)]
+    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
+    #[derive(scale::Encode, scale::Decode)]
+    #[derive(ink::storage::traits::StorageLayout)]
+    pub struct OrganizationData {
+        pub name: String,
+        pub balance: Balance,
+        pub donations: Vec<DonationData>,
+    }
+
+    /// Evento emitido quando uma doação é recebida
+    #[ink(event)]
+    pub struct DonationReceived {
+        #[ink(topic)]
+        pub from: AccountId,
+        #[ink(topic)]
+        pub to: AccountId,
+        pub amount: Balance,
+        pub message: Option<String>,
+    }
+
+    /// Evento emitido quando uma organização realiza um saque
+    #[ink(event)]
+    pub struct Withdrawal {
+        #[ink(topic)]
+        pub org: AccountId,
+        pub amount: Balance,
+    }
+
+    /// Evento emitido quando uma organização se registra
+    #[ink(event)]
+    pub struct OrganizationRegistered {
+        #[ink(topic)]
+        pub org: AccountId,
+        pub name: String,
+    }
 
     #[ink(storage)]
     pub struct DonationPlatform {
-        storage_data: Storage,
+        /// Mapa que associa contas das organizações aos seus dados
+        organizations: Mapping<AccountId, OrganizationData>,
+        /// Lista de todas as organizações registradas (para iteração)
+        organization_list: Vec<AccountId>,
     }
 
     impl DonationPlatform {
@@ -39,7 +78,8 @@ mod donation_platform {
         #[ink(constructor)]
         pub fn new() -> Self {
             Self {
-                storage_data: Storage::new(),
+                organizations: Mapping::default(),
+                organization_list: Vec::new(),
             }
         }
 
@@ -49,8 +89,16 @@ mod donation_platform {
         pub fn register_organization(&mut self, name: String) -> Result<(), ContractError> {
             let caller = self.env().caller();
 
-            // Define a organização no storage
-            self.storage_data.set_organization(&caller, name.clone());
+            // Verifica se é nova organização
+            let is_new = self.organizations.get(&caller).is_none();
+            let mut org_data = self.organizations.get(&caller).unwrap_or_default();
+            org_data.name = name.clone();
+            self.organizations.insert(caller, &org_data);
+
+            // Adiciona à lista se for nova organização
+            if is_new {
+                self.organization_list.push(caller);
+            }
 
             // Emite evento de registro
             self.env().emit_event(OrganizationRegistered {
@@ -72,8 +120,28 @@ mod donation_platform {
             let from = self.env().caller();
             let timestamp = self.env().block_timestamp();
 
-            // Processa a doação atualizando storage e validando regras
-            Donation::process_donation(&mut self.storage_data, from, to, amount, timestamp)?;
+            // Valida quantidade
+            if amount == 0 {
+                return Err(ContractError::InvalidDonationAmount);
+            }
+
+            // Verifica se organização existe
+            if self.organizations.get(&to).is_none() {
+                return Err(ContractError::OrganizationNotFound);
+            }
+
+            // Atualiza saldo
+            let mut org_data = self.organizations.get(&to).unwrap();
+            org_data.balance += amount;
+
+            // Adiciona ao histórico
+            org_data.donations.push(DonationData {
+                from,
+                amount,
+                timestamp,
+            });
+
+            self.organizations.insert(to, &org_data);
 
             // Emite evento para transparência e monitoramento off-chain
             self.env().emit_event(DonationReceived {
@@ -89,7 +157,7 @@ mod donation_platform {
         /// Consulta o saldo acumulado da organização
         #[ink(message)]
         pub fn get_balance(&self, org: AccountId) -> Balance {
-            self.storage_data.get_balance(&org)
+            self.organizations.get(&org).map(|data| data.balance).unwrap_or(0)
         }
 
         /// Permite que a própria conta da organização realize saque do saldo disponível
@@ -97,17 +165,20 @@ mod donation_platform {
         pub fn withdraw(&mut self, amount: Balance) -> Result<(), ContractError> {
             let caller = self.env().caller();
 
-            // Valida que o chamador é a própria conta da organização para autorizar saque
-            AccessControl::ensure_organization_account(&self.storage_data, caller, caller)?;
+            // Valida que o chamador é uma organização registrada
+            if self.organizations.get(&caller).is_none() {
+                return Err(ContractError::UnauthorizedAccess);
+            }
 
             // Verifica saldo suficiente
-            let current_balance = self.storage_data.get_balance(&caller);
-            if amount > current_balance {
+            let mut org_data = self.organizations.get(&caller).unwrap();
+            if amount > org_data.balance {
                 return Err(ContractError::InsufficientBalance);
             }
 
             // Atualiza saldo após saque
-            self.storage_data.set_balance(&caller, current_balance - amount);
+            org_data.balance -= amount;
+            self.organizations.insert(caller, &org_data);
 
             // Emite evento de saque
             self.env().emit_event(Withdrawal { org: caller, amount });
@@ -117,26 +188,269 @@ mod donation_platform {
 
         /// Retorna os dados completos de uma organização
         #[ink(message)]
-        pub fn get_organization_data(&self, org: AccountId) -> Option<crate::storage::OrganizationData> {
-            self.storage_data.get_organization_data(&org)
+        pub fn get_organization_data(&self, org: AccountId) -> Option<OrganizationData> {
+            self.organizations.get(&org)
         }
 
         /// Retorna o histórico de doações recebidas por uma organização
         #[ink(message)]
-        pub fn get_donation_history(&self, org: AccountId) -> Option<ink::prelude::vec::Vec<crate::storage::DonationData>> {
-            self.storage_data.get_organization_data(&org).map(|data| data.donations)
+        pub fn get_donation_history(&self, org: AccountId) -> Option<Vec<DonationData>> {
+            self.organizations.get(&org).map(|data| data.donations)
         }
 
         /// Verifica se uma organização está registrada
         #[ink(message)]
         pub fn is_organization_registered(&self, org: AccountId) -> bool {
-            AccessControl::is_registered_organization(&self.storage_data, org)
+            self.organizations.get(&org).is_some()
         }
 
         /// Lista todas as organizações registradas na plataforma
         #[ink(message)]
-        pub fn list_organizations(&self) -> ink::prelude::vec::Vec<AccountId> {
-            self.storage_data.get_all_organizations()
+        pub fn list_organizations(&self) -> Vec<AccountId> {
+            self.organization_list.clone()
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[ink::test]
+        fn test_new_contract() {
+            let contract = DonationPlatform::new();
+            let default_account = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>().alice;
+            assert_eq!(contract.get_balance(default_account), 0);
+        }
+
+        #[ink::test]
+        fn test_register_organization() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            let result = contract.register_organization(String::from("ONG Teste"));
+            assert!(result.is_ok());
+
+            // Verifica se está registrada
+            assert!(contract.is_organization_registered(accounts.alice));
+
+            // Verifica dados
+            let org_data = contract.get_organization_data(accounts.alice);
+            assert!(org_data.is_some());
+            assert_eq!(org_data.unwrap().name, "ONG Teste");
+        }
+
+        #[ink::test]
+        fn test_register_multiple_organizations() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra primeira org
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG 1")).unwrap();
+
+            // Registra segunda org
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            contract.register_organization(String::from("ONG 2")).unwrap();
+
+            // Lista todas
+            let orgs = contract.list_organizations();
+            assert_eq!(orgs.len(), 2);
+            assert!(orgs.contains(&accounts.alice));
+            assert!(orgs.contains(&accounts.bob));
+        }
+
+        #[ink::test]
+        fn test_donate_success() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            // Faz doação
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            let result = contract.donate(accounts.alice, 1000, Some(String::from("Boa causa")));
+            assert!(result.is_ok());
+
+            // Verifica saldo
+            assert_eq!(contract.get_balance(accounts.alice), 1000);
+        }
+
+        #[ink::test]
+        fn test_donate_to_unregistered_org() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Tenta doar para organização não registrada
+            let result = contract.donate(accounts.alice, 1000, None);
+            assert_eq!(result, Err(ContractError::OrganizationNotFound));
+        }
+
+        #[ink::test]
+        fn test_donate_zero_amount() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            // Tenta doar zero
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            let result = contract.donate(accounts.alice, 0, None);
+            assert_eq!(result, Err(ContractError::InvalidDonationAmount));
+        }
+
+        #[ink::test]
+        fn test_multiple_donations() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            // Múltiplas doações
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            contract.donate(accounts.alice, 500, None).unwrap();
+            contract.donate(accounts.alice, 300, None).unwrap();
+            contract.donate(accounts.alice, 200, None).unwrap();
+
+            // Verifica saldo total
+            assert_eq!(contract.get_balance(accounts.alice), 1000);
+
+            // Verifica histórico
+            let history = contract.get_donation_history(accounts.alice);
+            assert!(history.is_some());
+            assert_eq!(history.unwrap().len(), 3);
+        }
+
+        #[ink::test]
+        fn test_withdraw_success() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra e recebe doação
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            contract.donate(accounts.alice, 1000, None).unwrap();
+
+            // Saca
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            let result = contract.withdraw(600);
+            assert!(result.is_ok());
+
+            // Verifica saldo restante
+            assert_eq!(contract.get_balance(accounts.alice), 400);
+        }
+
+        #[ink::test]
+        fn test_withdraw_insufficient_balance() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            // Tenta sacar sem saldo
+            let result = contract.withdraw(1000);
+            assert_eq!(result, Err(ContractError::InsufficientBalance));
+        }
+
+        #[ink::test]
+        fn test_withdraw_unauthorized() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização e recebe doação
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            contract.donate(accounts.alice, 1000, None).unwrap();
+
+            // Tenta sacar de conta diferente
+            let result = contract.withdraw(500);
+            assert_eq!(result, Err(ContractError::UnauthorizedAccess));
+        }
+
+        #[ink::test]
+        fn test_get_organization_data() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Organização não existe
+            assert!(contract.get_organization_data(accounts.alice).is_none());
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Completa")).unwrap();
+
+            // Verifica dados
+            let data = contract.get_organization_data(accounts.alice);
+            assert!(data.is_some());
+            let org = data.unwrap();
+            assert_eq!(org.name, "ONG Completa");
+            assert_eq!(org.balance, 0);
+            assert_eq!(org.donations.len(), 0);
+        }
+
+        #[ink::test]
+        fn test_donation_history() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("ONG Teste")).unwrap();
+
+            // Doações de diferentes contas
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            contract.donate(accounts.alice, 100, None).unwrap();
+
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.charlie);
+            contract.donate(accounts.alice, 200, None).unwrap();
+
+            // Verifica histórico
+            let history = contract.get_donation_history(accounts.alice).unwrap();
+            assert_eq!(history.len(), 2);
+            assert_eq!(history[0].from, accounts.bob);
+            assert_eq!(history[0].amount, 100);
+            assert_eq!(history[1].from, accounts.charlie);
+            assert_eq!(history[1].amount, 200);
+        }
+
+        #[ink::test]
+        fn test_list_organizations_empty() {
+            let contract = DonationPlatform::new();
+            let orgs = contract.list_organizations();
+            assert_eq!(orgs.len(), 0);
+        }
+
+        #[ink::test]
+        fn test_update_organization_name() {
+            let mut contract = DonationPlatform::new();
+            let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+
+            // Registra organização
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
+            contract.register_organization(String::from("Nome Antigo")).unwrap();
+
+            // Atualiza nome
+            contract.register_organization(String::from("Nome Novo")).unwrap();
+
+            // Verifica que não duplicou na lista
+            let orgs = contract.list_organizations();
+            assert_eq!(orgs.len(), 1);
+
+            // Verifica nome atualizado
+            let data = contract.get_organization_data(accounts.alice).unwrap();
+            assert_eq!(data.name, "Nome Novo");
         }
     }
 }
