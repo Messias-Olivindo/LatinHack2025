@@ -122,23 +122,25 @@ A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente in
 
 ### 2.1.3. Solution
 
+Esta seção apresenta a proposta de solução desenvolvida para enfrentar os principais desafios identificados no processo de doações internacionais. O foco está em criar um sistema que una eficiência técnica, segurança e transparência, utilizando a tecnologia blockchain como base para rastrear transações, automatizar operações e reduzir custos.
+
 **Problem to be solved:** <br> 
-> Preencha aqui
+Dificuldade em realizar doações internacionais de forma rápida, transparente e com baixo custo. O modelo atual depende de intermediários financeiros, enfrenta altas taxas de conversão cambial e falta de rastreabilidade sobre o uso dos recursos.
 
 **Available data:** <br> 
-> Preencha aqui
+Foram analisadas informações de plataformas de doações em cripto, como The Giving Block e Gitcoin, dados sobre custos de remessas internacionais do World Bank e uso de stablecoins como USDC, USDT e BRZ, além de diretrizes regulatórias sobre transações digitais.
 
 **Proposed solution:** <br> 
-> Preencha aqui
+Desenvolvimento de uma plataforma baseada em tecnologia blockchain e smart contracts que permite doações internacionais com stablecoins. O sistema registra todas as transações em rede pública, garantindo transparência, segurança e rastreabilidade.
 
 **How to use the solution:** <br> 
-> Preencha aqui
+O doador acessa a plataforma, seleciona uma ONG cadastrada, escolhe a stablecoin de preferência e confirma a transação via carteira digital. A organização recebe automaticamente o valor na stablecoin equivalente à moeda local.
 
 **Expected benefits:** <br>
-> Preencha aqui
+Redução de custos e tempo de transação, aumento da transparência no uso dos recursos, fortalecimento da confiança entre doadores e organizações e incentivo ao uso de tecnologias financeiras mais acessíveis e seguras.
 
 **Success criteria and how it will be evaluated:** <br>
-> Preencha aqui
+A solução será considerada bem-sucedida se demonstrar funcionamento correto dos contratos inteligentes, redução significativa nas taxas e prazos de doação, e validação positiva por parte de usuários e ONGs em testes de usabilidade.
 
 ### 2.1.4. Value Proposition Canvas
 
