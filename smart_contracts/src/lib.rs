@@ -1,57 +1,94 @@
 //! Arquivo: lib.rs
 //! Função: Ponto de entrada principal do smart contract Ink!.
 //!         Define a estrutura do contrato, integra módulos, declara a storage principal, métodos públicos, eventos e macros Ink!.
-//! Importância: É o arquivo que orquestra todo o funcionamento do contrato e expõe a API para os usuários.
+//! Importância: Orquestra o funcionamento do contrato e expõe a API para os usuários finais.
 //! Responsável: Desenvolvedor 1
 
-/// Lista das funções públicas (#[ink(message)]) e privadas principais:
-/// - new() : Inicializa o contrato com valores padrão, configura a storage.
-/// - donate(to: AccountId, amount: Balance): Permite enviar doações para uma organização.
-///     Depende dos módulos donation.rs (lógica de doação) e access_control.rs (verificação de permissões).
-/// - get_balance(org: AccountId) -> Balance: Consulta o saldo de doações de uma organização.
-///     Depende do storage.rs para acesso aos dados.
-/// - withdraw(amount: Balance): Permite que a organização saque fundos. Requer controle de acesso.
-///
-/// Funções auxiliares internas para integração entre módulos e manutenção do estado.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use ink_lang as ink;
 
 #[ink::contract]
 mod donation_platform {
-    // Importar submódulos e dependências
-    use super::{
-        storage,
-        donation,
-        access_control,
-        errors,
-        events,
-        utils,
+    use ink::prelude::string::String;
+    use ink_env::AccountId;
+    use ink_env::Balance;
+
+    // Importar módulos criados
+    use crate::{
+        storage::Storage,
+        donation::Donation,
+        access_control::AccessControl,
+        errors::ContractError,
+        events::{DonationReceived, Withdrawal},
     };
 
     #[ink(storage)]
     pub struct DonationPlatform {
-        // Declaração da storage principal integrando dados de storage.rs
+        storage_data: Storage,
     }
 
     impl DonationPlatform {
+        /// Construtor: inicializa a storage principal do contrato
         #[ink(constructor)]
         pub fn new() -> Self {
-            // Inicialização da storage e configurações iniciais
+            Self {
+                storage_data: Storage::new(),
+            }
         }
 
+        /// Método para doação: permite a quem chamar doar certa quantia para uma organização
         #[ink(message)]
-        pub fn donate(&mut self, to: AccountId, amount: Balance) -> Result<(), errors::ContractError> {
-            // Chama função de donation.rs para processar doação
+        pub fn donate(
+            &mut self,
+            to: AccountId,
+            amount: Balance,
+            message: Option<String>,
+        ) -> Result<(), ContractError> {
+            let from = self.env().caller();
+            let timestamp = self.env().block_timestamp();
+
+            // Processa a doação atualizando storage e validando regras
+            Donation::process_donation(&mut self.storage_data, from, to, amount, timestamp)?;
+
+            // Emite evento para transparência e monitoramento off-chain
+            self.env().emit_event(DonationReceived {
+                from,
+                to,
+                amount,
+                message,
+            });
+
+            Ok(())
         }
 
+        /// Consulta o saldo acumulado da organização
         #[ink(message)]
         pub fn get_balance(&self, org: AccountId) -> Balance {
-            // Retorna saldo da organização consultando storage.rs
+            self.storage_data.get_balance(&org)
         }
 
+        /// Permite que a própria conta da organização realize saque do saldo disponível
         #[ink(message)]
-        pub fn withdraw(&mut self, amount: Balance) -> Result<(), errors::ContractError> {
-            // Permite saque com verificação de access_control.rs
-        }
+        pub fn withdraw(&mut self, amount: Balance) -> Result<(), ContractError> {
+            let caller = self.env().caller();
 
-        // Outras funções públicas e privadas integradas conforme necessidade
+            // Valida que o chamador é a própria conta da organização para autorizar saque
+            AccessControl::ensure_organization_account(&self.storage_data, caller, caller)?;
+
+            // Verifica saldo suficiente
+            let current_balance = self.storage_data.get_balance(&caller);
+            if amount > current_balance {
+                return Err(ContractError::InsufficientBalance);
+            }
+
+            // Atualiza saldo após saque
+            self.storage_data.set_balance(&caller, current_balance - amount);
+
+            // Emite evento de saque
+            self.env().emit_event(Withdrawal { org: caller, amount });
+
+            Ok(())
+        }
     }
 }

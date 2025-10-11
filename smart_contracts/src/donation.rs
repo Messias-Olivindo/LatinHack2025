@@ -1,30 +1,17 @@
 //! Arquivo: donation.rs
-//! Função: Implementar a lógica principal das doações, incluindo recebimento, registro e contabilização.
-//!         Responsável por validar e processar a entrada de fundos e atualizar o storage.
-//! Importância: Central para o funcionamento do contrato, garante a correta manipulação das doações.
+//! Função: Implementar a lógica principal das doações no contrato, incluindo validação, processamento e contabilização.
+//! Importância: Controle da entrada de fundos, atualização do estado do contrato e garantia das regras de negócio.
 //! Responsável: Desenvolvedor 2
 
-/// Funções principais:
-/// - process_donation(from: AccountId, to: AccountId, amount: Balance) -> Result<(), ContractError>
-///     Recebe uma doação de 'from' para 'to', atualiza o saldo e registra no histórico.
-///     Depende de storage.rs para atualização dos dados e errors.rs para erros.
-/// - get_total_donations(org: AccountId) -> Balance
-///     Retorna o total acumulado de doações recebidas.
-///     Usa dados armazenados em storage.rs.
-/// - validate_donation(amount: Balance) -> Result<(), ContractError>
-///     Valida se a doação atende critérios mínimos, como valor maior que zero.
-///     Usada internamente por process_donation.
-
-use ink_env::AccountId;
-use ink_env::Balance;
-
+use ink_env::{AccountId, Balance};
 use crate::storage::{Storage, DonationData};
 use crate::errors::ContractError;
 
 pub struct Donation {}
 
 impl Donation {
-    /// Recebe doação e atualiza storage com segurança
+    /// Processa uma doação do remetente 'from' para a organização 'to' num valor 'amount'
+    /// Atualiza saldo e histórico no storage, validando a existência da organização e o valor da doação.
     pub fn process_donation(
         storage: &mut Storage,
         from: AccountId,
@@ -32,30 +19,35 @@ impl Donation {
         amount: Balance,
         timestamp: u64,
     ) -> Result<(), ContractError> {
-        // Validação básica
-        Self::validate_donation(amount)?;
+        // Valida valor da doação (maior que zero)
+        if amount == 0 {
+            return Err(ContractError::InvalidDonationAmount);
+        }
 
-        // Atualizar saldo da organização
-        let current_balance = storage.get_balance(&to);
-        storage.set_balance(&to, current_balance + amount);
+        // Garante que a organização de destino existe na plataforma
+        let mut current_balance = 0;
+        if storage.organizations.get(&to).is_some() {
+            current_balance = storage.get_balance(&to);
+        } else {
+            return Err(ContractError::OrganizationNotFound);
+        }
 
-        // Registrar doação no histórico
-        let donation_record = DonationData { from, amount, timestamp };
+        // Atualiza saldo acumulado da organização destinatária
+        storage.set_balance(&to, current_balance.checked_add(amount).ok_or(ContractError::UnknownError)?);
+
+        // Cria e adiciona registro da doação historicamente
+        let donation_record = DonationData {
+            from,
+            amount,
+            timestamp,
+        };
         storage.add_donation_record(&to, donation_record);
 
         Ok(())
     }
 
-    /// Retorna o montante total de doações para a organização
+    /// Retorna o saldo total de doações para uma organização
     pub fn get_total_donations(storage: &Storage, org: AccountId) -> Balance {
         storage.get_balance(&org)
-    }
-
-    /// Valida critérios básicos para doação
-    fn validate_donation(amount: Balance) -> Result<(), ContractError> {
-        if amount == 0 {
-            return Err(ContractError::InvalidDonationAmount);
-        }
-        Ok(())
     }
 }

@@ -1,22 +1,12 @@
 //! Arquivo: storage.rs
-//! Função: Definir a estrutura de dados persistente que será armazenada na blockchain.
-//!         Controla como as informações como saldos, registros de doações e contas são guardadas.
-//! Importância: Base para toda manipulação de dados do contrato, garantindo integridade e consistência.
+//! Função: Define as estruturas de dados persistentes na blockchain para o contrato de doações.
+//!         Armazena saldos, histórico de doações e informações públicas das organizações.
+//! Importância: Base fundamental para consistência e integridade dos dados do contrato.
 //! Responsável: Desenvolvedor 1
-
-/// Funções e estruturas principais:
-/// - DonationData: Estrutura que representa uma doação individual (remetente, valor, timestamp).
-/// - OrganizationData: Estrutura que armazena informações da organização, saldo acumulado e histórico.
-/// - Storage struct (ex: DonorBalances, OrganizationsMap): Mapas para armazenar saldos e dados persistentes.
-/// - set_balance(org: AccountId, amount: Balance): Atualiza saldo da organização (usada por donation.rs).
-/// - get_balance(org: AccountId) -> Balance: Retorna o saldo da organização.
-/// - add_donation_record(org: AccountId, donation: DonationData): Registra uma nova doação no histórico.
-///
-/// Dependências: Essas funções são usadas por donation.rs e lib.rs para leitura e escrita dos dados.
 
 use ink::storage::Mapping;
 use ink::prelude::vec::Vec;
-use ink_prelude::string::String;
+use ink::prelude::string::String;
 use ink_env::AccountId;
 use ink_env::Balance;
 
@@ -36,33 +26,53 @@ pub struct OrganizationData {
     pub donations: Vec<DonationData>,
 }
 
-/// Estrutura principal que será embutida na storage do contrato.
+/// Estrutura principal de armazenamento do contrato
 pub struct Storage {
-    /// Mapeia contas das organizações para seus dados
+    /// Mapa que associa contas das organizações aos seus dados
     pub organizations: Mapping<AccountId, OrganizationData>,
 }
 
 impl Storage {
-    /// Deve ser inicializado no construtor do contrato
+    /// Inicializa a estrutura de armazenamento vazia
     pub fn new() -> Self {
-        Storage {
+        Self {
             organizations: Mapping::default(),
         }
     }
 
+    /// Cria ou atualiza informações públicas da organização,
+    /// vinculando sempre ao AccountId que representa a própria organização.
+    pub fn set_organization(
+        &mut self,
+        org: &AccountId,
+        name: String,
+    ) {
+        let mut org_data = self.organizations.get(org).unwrap_or_default();
+        org_data.name = name;
+        self.organizations.insert(org, &org_data);
+    }
+
+    /// Atualiza o saldo da organização no armazenamento
     pub fn set_balance(&mut self, org: &AccountId, amount: Balance) {
         let mut org_data = self.organizations.get(org).unwrap_or_default();
         org_data.balance = amount;
         self.organizations.insert(org, &org_data);
     }
 
+    /// Retorna o saldo atual da organização (zero se não existir)
     pub fn get_balance(&self, org: &AccountId) -> Balance {
         self.organizations.get(org).map(|data| data.balance).unwrap_or(0)
     }
 
+    /// Adiciona um registro de doação ao histórico da organização
     pub fn add_donation_record(&mut self, org: &AccountId, donation: DonationData) {
         let mut org_data = self.organizations.get(org).unwrap_or_default();
         org_data.donations.push(donation);
         self.organizations.insert(org, &org_data);
+    }
+
+    /// Recupera dados completos da organização, se existir
+    pub fn get_organization_data(&self, org: &AccountId) -> Option<OrganizationData> {
+        self.organizations.get(org)
     }
 }
