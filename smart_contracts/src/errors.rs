@@ -31,6 +31,12 @@ pub enum ContractError {
     
     /// Erro genérico sem detalhe específico
     UnknownError,
+    
+    /// Contrato está pausado
+    ContractPaused,
+    
+    /// Limite diário de saque excedido
+    DailyWithdrawalLimitExceeded,
 }
 
 impl core::fmt::Display for ContractError {
@@ -59,6 +65,12 @@ impl core::fmt::Display for ContractError {
             }
             ContractError::UnknownError => {
                 write!(f, "Erro desconhecido")
+            }
+            ContractError::ContractPaused => {
+                write!(f, "Contrato está pausado")
+            }
+            ContractError::DailyWithdrawalLimitExceeded => {
+                write!(f, "Limite diário de saque excedido")
             }
         }
     }
