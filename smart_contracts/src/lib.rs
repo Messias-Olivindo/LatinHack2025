@@ -6,7 +6,13 @@
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
-use ink_lang as ink;
+// Declaração dos módulos
+mod storage;
+mod donation;
+mod access_control;
+mod errors;
+mod events;
+mod utils;
 
 #[ink::contract]
 mod donation_platform {
@@ -20,7 +26,7 @@ mod donation_platform {
         donation::Donation,
         access_control::AccessControl,
         errors::ContractError,
-        events::{DonationReceived, Withdrawal},
+        events::{DonationReceived, Withdrawal, OrganizationRegistered},
     };
 
     #[ink(storage)]
@@ -35,6 +41,24 @@ mod donation_platform {
             Self {
                 storage_data: Storage::new(),
             }
+        }
+
+        /// Registra uma nova organização na plataforma
+        /// Apenas a própria conta pode se registrar como organização
+        #[ink(message)]
+        pub fn register_organization(&mut self, name: String) -> Result<(), ContractError> {
+            let caller = self.env().caller();
+
+            // Define a organização no storage
+            self.storage_data.set_organization(&caller, name.clone());
+
+            // Emite evento de registro
+            self.env().emit_event(OrganizationRegistered {
+                org: caller,
+                name,
+            });
+
+            Ok(())
         }
 
         /// Método para doação: permite a quem chamar doar certa quantia para uma organização
