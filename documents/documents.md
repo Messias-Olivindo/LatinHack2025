@@ -24,8 +24,7 @@
 <details>
   <summary><a href="#3-application-project">3. Application Project</a></summary>
   <ul>
-    <li><a href="#31-architecture-diagram">3.1. Architecture Diagram</a></li>
-    <li><a href="#32-high-fidelity-prototype">3.2. High-Fidelity Prototype</a></li>
+    <li><a href="#31-high-fidelity-prototype">3.1. High-Fidelity Prototype</a></li>
   </ul>
 </details>
 
@@ -39,11 +38,11 @@
 
 # 1. Introduction
 
-A plataforma *Nome* tem como objetivo transformar a forma como projetos sociais recebem apoio em escala global. Por meio da utilização de tecnologia blockchain e stablecoins, o sistema busca tornar o processo de doações mais simples, ágil e transparente. Com apenas alguns cliques, qualquer pessoa pode contribuir para uma causa social, acompanhando de maneira precisa a destinação e a utilização dos recursos enviados.
+A plataforma DonateChain tem como objetivo transformar a forma como projetos sociais recebem apoio em escala global. Por meio da utilização de tecnologia blockchain e stablecoins, o sistema busca tornar o processo de doações mais simples, ágil e transparente. Com apenas alguns cliques, qualquer pessoa pode contribuir para uma causa social, acompanhando de maneira precisa a destinação e a utilização dos recursos enviados.
 
 Todas as transações realizadas na plataforma são registradas em um sistema público e seguro, o que garante confiança, rastreabilidade e transparência em todo o fluxo de doações. Além disso, a aplicação propõe uma solução para um dos principais desafios das doações internacionais: o doador pode enviar recursos na stablecoin de sua preferência, como USDC ou USDT, enquanto a organização beneficiada recebe o valor diretamente em sua carteira digital, na stablecoin correspondente à moeda local, como o BRZ, no caso do Brasil.
 
-Esse modelo elimina processos de conversão cambial, burocracias bancárias e taxas intermediárias, assegurando que o valor máximo possível da doação chegue ao seu destino final. Dessa forma, a *Nome* estabelece um ambiente global de apoio a causas sociais, no qual cada doação é direta, auditável e voltada à geração de impacto social real.
+Esse modelo elimina processos de conversão cambial, burocracias bancárias e taxas intermediárias, assegurando que o valor máximo possível da doação chegue ao seu destino final. Dessa forma, o DonateChain estabelece um ambiente global de apoio a causas sociais, no qual cada doação é direta, auditável e voltada à geração de impacto social real.
 
 # 2. Application Overview
 
@@ -51,7 +50,7 @@ Esse modelo elimina processos de conversão cambial, burocracias bancárias e ta
 
 ### 2.1.1. Porter's 5 Forces Model
 
-O *Nome* posiciona-se na interseção entre tecnologia (blockchain, bridges, stablecoins) e o mercado de doações/ONGs. De acordo com o relatório anual de The Giving Block, mais de US$ 1 bilhão em cryptocurrency foram doados para causas sociais em 2024, e cerca de 70% das maiores instituições listadas pela Forbes já aceitam doações em cripto, mostrando crescimento e demanda reais por transparência e inovação nesse setor. Esse cenário oferece vantagens técnicas, como rastreamento on-chain e rapidez nas transações, mas também apresenta dependências críticas — como emissores de stablecoins, infraestrutura cross-chain — e riscos relacionados à regulação e segurança.
+O DonateChain posiciona-se na interseção entre tecnologia (blockchain, bridges, stablecoins) e o mercado de doações/ONGs. De acordo com o relatório anual de The Giving Block, mais de US$ 1 bilhão em cryptocurrency foram doados para causas sociais em 2024, e cerca de 70% das maiores instituições listadas pela Forbes já aceitam doações em cripto, mostrando crescimento e demanda reais por transparência e inovação nesse setor. Esse cenário oferece vantagens técnicas, como rastreamento on-chain e rapidez nas transações, mas também apresenta dependências críticas — como emissores de stablecoins, infraestrutura cross-chain — e riscos relacionados à regulação e segurança.
 
 <div align="center">
 
@@ -80,7 +79,7 @@ Os principais fornecedores são emissores de stablecoins (USDC, USDT, BRZ) e pro
 
 ### 2.1.2. SWOT Analysis of Partner Institution
 
-A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente interno e externo de uma organização, identificando forças e fraquezas internas, bem como oportunidades e ameaças externas. Essa análise é fundamental para compreender os fatores que podem influenciar o desepenho do *Nome*, desde a adoção por doadores e organizações até desafios regulatórios e tecnológicos. Ao mapear esses elementos, é possível direcionar estratégias que fortaleçam vantagens competitivas, minimizem riscos e aproveitem oportunidades emergentes no mercado.
+A análise SWOT é uma ferramenta estratégica que permite avaliar o ambiente interno e externo de uma organização, identificando forças e fraquezas internas, bem como oportunidades e ameaças externas. Essa análise é fundamental para compreender os fatores que podem influenciar o desepenho do DonateChain, desde a adoção por doadores e organizações até desafios regulatórios e tecnológicos. Ao mapear esses elementos, é possível direcionar estratégias que fortaleçam vantagens competitivas, minimizem riscos e aproveitem oportunidades emergentes no mercado.
 
 <div align="center">
 
