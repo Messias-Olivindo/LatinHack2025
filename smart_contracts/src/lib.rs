@@ -16,27 +16,10 @@ mod donation_platform {
     use ink::storage::Mapping;
     use crate::errors::ContractError;
 
-    /// Dados de uma doação individual
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
-    #[derive(scale::Encode, scale::Decode)]
-    #[derive(ink::storage::traits::StorageLayout)]
-    pub struct DonationData {
-        pub from: AccountId,
-        pub amount: Balance,
-        pub timestamp: u64,
-    }
-
-    /// Dados completos de uma organização
-    #[derive(Debug, Clone, PartialEq, Eq, Default)]
-    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
-    #[derive(scale::Encode, scale::Decode)]
-    #[derive(ink::storage::traits::StorageLayout)]
-    pub struct OrganizationData {
-        pub name: String,
-        pub balance: Balance,
-        pub donations: Vec<DonationData>,
-    }
+    // Constantes de validação e segurança
+    const MAX_NAME_LENGTH: usize = 100;
+    const MAX_DONATION_HISTORY: usize = 100;
+    const MIN_DONATION_AMOUNT: Balance = 1;
 
     /// Evento emitido quando uma doação é recebida
     #[ink(event)]
@@ -65,6 +48,26 @@ mod donation_platform {
         pub name: String,
     }
 
+    /// Dados de uma doação individual
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo, ink::storage::traits::StorageLayout))]
+    #[derive(scale::Encode, scale::Decode)]
+    pub struct DonationData {
+        pub from: AccountId,
+        pub amount: Balance,
+        pub timestamp: u64,
+    }
+
+    /// Dados completos de uma organização
+    #[derive(Debug, Clone, PartialEq, Eq, Default)]
+    #[cfg_attr(feature = "std", derive(scale_info::TypeInfo, ink::storage::traits::StorageLayout))]
+    #[derive(scale::Encode, scale::Decode)]
+    pub struct OrganizationData {
+        pub name: String,
+        pub balance: Balance,
+        pub donations: Vec<DonationData>,
+    }
+
     #[ink(storage)]
     pub struct DonationPlatform {
         /// Mapa que associa contas das organizações aos seus dados
@@ -87,6 +90,11 @@ mod donation_platform {
         /// Apenas a própria conta pode se registrar como organização
         #[ink(message)]
         pub fn register_organization(&mut self, name: String) -> Result<(), ContractError> {
+            // Valida comprimento do nome
+            if name.is_empty() || name.len() > MAX_NAME_LENGTH {
+                return Err(ContractError::InvalidOrganizationName);
+            }
+
             let caller = self.env().caller();
 
             // Verifica se é nova organização
@@ -110,18 +118,19 @@ mod donation_platform {
         }
 
         /// Método para doação: permite a quem chamar doar certa quantia para uma organização
-        #[ink(message)]
+        /// Deve ser chamado com `payable` para transferir fundos
+        #[ink(message, payable)]
         pub fn donate(
             &mut self,
             to: AccountId,
-            amount: Balance,
             message: Option<String>,
         ) -> Result<(), ContractError> {
             let from = self.env().caller();
+            let amount = self.env().transferred_value();
             let timestamp = self.env().block_timestamp();
 
             // Valida quantidade
-            if amount == 0 {
+            if amount < MIN_DONATION_AMOUNT {
                 return Err(ContractError::InvalidDonationAmount);
             }
 
@@ -130,11 +139,16 @@ mod donation_platform {
                 return Err(ContractError::OrganizationNotFound);
             }
 
-            // Atualiza saldo
+            // Atualiza saldo com proteção contra overflow
             let mut org_data = self.organizations.get(&to).unwrap();
-            org_data.balance += amount;
+            org_data.balance = org_data.balance
+                .checked_add(amount)
+                .ok_or(ContractError::OverflowError)?;
 
-            // Adiciona ao histórico
+            // Adiciona ao histórico (com limite de tamanho)
+            if org_data.donations.len() >= MAX_DONATION_HISTORY {
+                org_data.donations.remove(0); // Remove doação mais antiga (FIFO)
+            }
             org_data.donations.push(DonationData {
                 from,
                 amount,
@@ -157,10 +171,14 @@ mod donation_platform {
         /// Consulta o saldo acumulado da organização
         #[ink(message)]
         pub fn get_balance(&self, org: AccountId) -> Balance {
-            self.organizations.get(&org).map(|data| data.balance).unwrap_or(0)
+            self.organizations
+                .get(&org)
+                .map(|data| data.balance)
+                .unwrap_or(0)
         }
 
         /// Permite que a própria conta da organização realize saque do saldo disponível
+        /// Transfere os fundos para a conta da organização
         #[ink(message)]
         pub fn withdraw(&mut self, amount: Balance) -> Result<(), ContractError> {
             let caller = self.env().caller();
@@ -176,8 +194,15 @@ mod donation_platform {
                 return Err(ContractError::InsufficientBalance);
             }
 
-            // Atualiza saldo após saque
-            org_data.balance -= amount;
+            // Transfere os fundos ANTES de atualizar o saldo
+            if self.env().transfer(caller, amount).is_err() {
+                return Err(ContractError::TransferFailed);
+            }
+
+            // Atualiza saldo após saque bem-sucedido (com proteção contra underflow)
+            org_data.balance = org_data.balance
+                .checked_sub(amount)
+                .ok_or(ContractError::OverflowError)?;
             self.organizations.insert(caller, &org_data);
 
             // Emite evento de saque
@@ -241,6 +266,25 @@ mod donation_platform {
         }
 
         #[ink::test]
+        fn test_register_organization_invalid_name_empty() {
+            let mut contract = DonationPlatform::new();
+
+            // Tenta registrar com nome vazio
+            let result = contract.register_organization(String::from(""));
+            assert_eq!(result, Err(ContractError::InvalidOrganizationName));
+        }
+
+        #[ink::test]
+        fn test_register_organization_invalid_name_too_long() {
+            let mut contract = DonationPlatform::new();
+
+            // Cria nome muito longo (> MAX_NAME_LENGTH)
+            let long_name = "a".repeat(MAX_NAME_LENGTH + 1);
+            let result = contract.register_organization(long_name);
+            assert_eq!(result, Err(ContractError::InvalidOrganizationName));
+        }
+
+        #[ink::test]
         fn test_register_multiple_organizations() {
             let mut contract = DonationPlatform::new();
             let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
@@ -271,7 +315,8 @@ mod donation_platform {
 
             // Faz doação
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            let result = contract.donate(accounts.alice, 1000, Some(String::from("Boa causa")));
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(1000);
+            let result = contract.donate(accounts.alice, Some(String::from("Boa causa")));
             assert!(result.is_ok());
 
             // Verifica saldo
@@ -284,7 +329,9 @@ mod donation_platform {
             let accounts = ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
 
             // Tenta doar para organização não registrada
-            let result = contract.donate(accounts.alice, 1000, None);
+            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(1000);
+            let result = contract.donate(accounts.alice, None);
             assert_eq!(result, Err(ContractError::OrganizationNotFound));
         }
 
@@ -299,7 +346,8 @@ mod donation_platform {
 
             // Tenta doar zero
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            let result = contract.donate(accounts.alice, 0, None);
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(0);
+            let result = contract.donate(accounts.alice, None);
             assert_eq!(result, Err(ContractError::InvalidDonationAmount));
         }
 
@@ -314,9 +362,15 @@ mod donation_platform {
 
             // Múltiplas doações
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            contract.donate(accounts.alice, 500, None).unwrap();
-            contract.donate(accounts.alice, 300, None).unwrap();
-            contract.donate(accounts.alice, 200, None).unwrap();
+            
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(500);
+            contract.donate(accounts.alice, None).unwrap();
+            
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(300);
+            contract.donate(accounts.alice, None).unwrap();
+            
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(200);
+            contract.donate(accounts.alice, None).unwrap();
 
             // Verifica saldo total
             assert_eq!(contract.get_balance(accounts.alice), 1000);
@@ -337,7 +391,8 @@ mod donation_platform {
             contract.register_organization(String::from("ONG Teste")).unwrap();
 
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            contract.donate(accounts.alice, 1000, None).unwrap();
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(1000);
+            contract.donate(accounts.alice, None).unwrap();
 
             // Saca
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.alice);
@@ -372,7 +427,8 @@ mod donation_platform {
             contract.register_organization(String::from("ONG Teste")).unwrap();
 
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            contract.donate(accounts.alice, 1000, None).unwrap();
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(1000);
+            contract.donate(accounts.alice, None).unwrap();
 
             // Tenta sacar de conta diferente
             let result = contract.withdraw(500);
@@ -411,10 +467,12 @@ mod donation_platform {
 
             // Doações de diferentes contas
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
-            contract.donate(accounts.alice, 100, None).unwrap();
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(100);
+            contract.donate(accounts.alice, None).unwrap();
 
             ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.charlie);
-            contract.donate(accounts.alice, 200, None).unwrap();
+            ink::env::test::set_value_transferred::<ink::env::DefaultEnvironment>(200);
+            contract.donate(accounts.alice, None).unwrap();
 
             // Verifica histórico
             let history = contract.get_donation_history(accounts.alice).unwrap();
