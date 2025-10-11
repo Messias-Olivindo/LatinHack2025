@@ -114,5 +114,29 @@ mod donation_platform {
 
             Ok(())
         }
+
+        /// Retorna os dados completos de uma organização
+        #[ink(message)]
+        pub fn get_organization_data(&self, org: AccountId) -> Option<crate::storage::OrganizationData> {
+            self.storage_data.get_organization_data(&org)
+        }
+
+        /// Retorna o histórico de doações recebidas por uma organização
+        #[ink(message)]
+        pub fn get_donation_history(&self, org: AccountId) -> Option<ink::prelude::vec::Vec<crate::storage::DonationData>> {
+            self.storage_data.get_organization_data(&org).map(|data| data.donations)
+        }
+
+        /// Verifica se uma organização está registrada
+        #[ink(message)]
+        pub fn is_organization_registered(&self, org: AccountId) -> bool {
+            AccessControl::is_registered_organization(&self.storage_data, org)
+        }
+
+        /// Lista todas as organizações registradas na plataforma
+        #[ink(message)]
+        pub fn list_organizations(&self) -> ink::prelude::vec::Vec<AccountId> {
+            self.storage_data.get_all_organizations()
+        }
     }
 }

@@ -30,6 +30,8 @@ pub struct OrganizationData {
 pub struct Storage {
     /// Mapa que associa contas das organizações aos seus dados
     pub organizations: Mapping<AccountId, OrganizationData>,
+    /// Lista de todas as organizações registradas (para iteração)
+    pub organization_list: Vec<AccountId>,
 }
 
 impl Storage {
@@ -37,6 +39,7 @@ impl Storage {
     pub fn new() -> Self {
         Self {
             organizations: Mapping::default(),
+            organization_list: Vec::new(),
         }
     }
 
@@ -47,9 +50,15 @@ impl Storage {
         org: &AccountId,
         name: String,
     ) {
+        let is_new = self.organizations.get(org).is_none();
         let mut org_data = self.organizations.get(org).unwrap_or_default();
         org_data.name = name;
         self.organizations.insert(org, &org_data);
+
+        // Adiciona à lista se for nova organização
+        if is_new {
+            self.organization_list.push(*org);
+        }
     }
 
     /// Atualiza o saldo da organização no armazenamento
@@ -74,5 +83,10 @@ impl Storage {
     /// Recupera dados completos da organização, se existir
     pub fn get_organization_data(&self, org: &AccountId) -> Option<OrganizationData> {
         self.organizations.get(org)
+    }
+
+    /// Retorna a lista de todas as organizações registradas
+    pub fn get_all_organizations(&self) -> Vec<AccountId> {
+        self.organization_list.clone()
     }
 }
