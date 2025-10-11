@@ -1,8 +1,7 @@
 //! Arquivo: events.rs
-//! Função: Definir eventos que o contrato emitirá para registrar ações importantes,
-//!         como doações recebidas, saques realizados e atualizações.
-//!         Eventos são essenciais para transparência e monitoramento off-chain.
-//! Importância: Permite aos usuários e sistemas externos acompanhar o comportamento do contrato.
+//! Função: Definir eventos que o contrato emitirá para registrar ações importantes.
+//!         Eventos são importantes para transparência, monitoramento e auditoria off-chain.
+//! Importância: Facilita acompanhamento das operações por usuários e sistemas externos.
 //! Responsável: Desenvolvedor 3
 
 use ink::prelude::string::String;
@@ -27,11 +26,8 @@ pub struct Withdrawal {
 }
 
 #[ink(event)]
-pub struct OwnershipTransferred {
+pub struct OrganizationRegistered {
     #[ink(topic)]
     pub org: AccountId,
-    #[ink(topic)]
-    pub previous_owner: AccountId,
-    #[ink(topic)]
-    pub new_owner: AccountId,
+    pub name: String,
 }

@@ -4,7 +4,6 @@
 //! Importância: Essencial para garantir robustez e clareza no manuseio de exceções e validações.
 //! Responsável: Desenvolvedor 3
 
-/// Enum que representa os possíveis erros do contrato
 #[derive(scale::Encode, scale::Decode, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
 pub enum ContractError {
@@ -14,7 +13,7 @@ pub enum ContractError {
     UnauthorizedAccess,
     /// Saldo insuficiente para operação
     InsufficientBalance,
-    /// Organizaçao não encontrada no storage
+    /// Organização não encontrada na plataforma
     OrganizationNotFound,
     /// Erro genérico sem detalhe específico
     UnknownError,
