@@ -2,54 +2,23 @@
 
 const express = require('express');
 const router = express.Router();
-const { v4: uuidv4 } = require('uuid');
-const fakeData = require('../fake_data');
+const donorsModel = require('../models/donors.model');
+const donationsModel = require('../models/donations.model');
+const organizationsModel = require('../models/organizations.model');
 
 // GET /api/donors - Listar todos doadores
 router.get('/', async (req, res) => {
   try {
     const { search, page = 1, limit = 10, orderBy = 'created_at' } = req.query;
-    
-    let donors = [...fakeData.donors];
-    
-    // Filtro de busca
-    if (search) {
-      const searchLower = search.toLowerCase();
-      donors = donors.filter(donor => 
-        donor.name.toLowerCase().includes(searchLower) ||
-        donor.email.toLowerCase().includes(searchLower) ||
-        donor.wallet_address.toLowerCase().includes(searchLower)
-      );
-    }
-    
-    // Ordenação
-    donors.sort((a, b) => {
-      switch(orderBy) {
-        case 'name':
-          return a.name.localeCompare(b.name);
-        case 'total_donated':
-          return b.total_donated_brl - a.total_donated_brl;
-        case 'donation_count':
-          return b.donation_count - a.donation_count;
-        default:
-          return new Date(b.created_at) - new Date(a.created_at);
-      }
+
+    const result = await donorsModel.findAll({
+      search,
+      page,
+      limit,
+      orderBy
     });
-    
-    // Paginação
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedDonors = donors.slice(startIndex, endIndex);
-    
-    res.json({
-      donors: paginatedDonors,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(donors.length / limit),
-        totalItems: donors.length,
-        itemsPerPage: parseInt(limit)
-      }
-    });
+
+    res.json(result);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -58,35 +27,34 @@ router.get('/', async (req, res) => {
 // GET /api/donors/:id - Obter doador específico
 router.get('/:id', async (req, res) => {
   try {
-    const donor = fakeData.donors.find(d => d.id === req.params.id);
-    
+    const donor = await donorsModel.findById(req.params.id);
+
     if (!donor) {
       return res.status(404).json({ error: 'Doador não encontrado' });
     }
-    
-    // Buscar doações relacionadas
-    const donations = fakeData.donations.filter(d => d.donor_id === donor.id);
-    const recentDonations = donations
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-      .slice(0, 10);
-    
+
+    // Buscar doações relacionadas (primeiras 10)
+    const donationsResult = await donationsModel.findByDonor(donor.id, 1, 10);
+
     // Adicionar informações das organizações nas doações
-    const donationsWithOrgs = recentDonations.map(donation => {
-      const organization = fakeData.organizations.find(o => o.id === donation.organization_id);
-      return {
-        ...donation,
-        organization: organization ? {
-          id: organization.id,
-          name: organization.name,
-          logo_url: organization.logo_url
-        } : null
-      };
-    });
-    
+    const donationsWithOrgs = await Promise.all(
+      donationsResult.donations.map(async (donation) => {
+        const organization = await organizationsModel.findById(donation.organization_id);
+        return {
+          ...donation,
+          organization: organization ? {
+            id: organization.id,
+            name: organization.name,
+            logo_url: organization.logo_url
+          } : null
+        };
+      })
+    );
+
     res.json({
       ...donor,
       recent_donations: donationsWithOrgs,
-      donations_count: donations.length
+      donations_count: donationsResult.pagination.totalItems
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -96,12 +64,12 @@ router.get('/:id', async (req, res) => {
 // GET /api/donors/wallet/:walletAddress - Buscar doador por wallet
 router.get('/wallet/:walletAddress', async (req, res) => {
   try {
-    const donor = fakeData.donors.find(d => d.wallet_address === req.params.walletAddress);
-    
+    const donor = await donorsModel.findByWallet(req.params.walletAddress);
+
     if (!donor) {
       return res.status(404).json({ error: 'Doador não encontrado' });
     }
-    
+
     res.json(donor);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -116,41 +84,33 @@ router.post('/', async (req, res) => {
       name,
       email,
       phone,
-      avatar_url
+      avatar_url,
+      anonymous_by_default
     } = req.body;
-    
+
     // Validações básicas
     if (!wallet_address || !name) {
-      return res.status(400).json({ 
-        error: 'Campos obrigatórios: wallet_address, name' 
+      return res.status(400).json({
+        error: 'Campos obrigatórios: wallet_address, name'
       });
     }
-    
+
     // Verificar se wallet já existe
-    const existingDonor = fakeData.donors.find(d => d.wallet_address === wallet_address);
+    const existingDonor = await donorsModel.findByWallet(wallet_address);
     if (existingDonor) {
       return res.status(409).json({ error: 'Wallet address já cadastrado' });
     }
-    
-    const newDonor = {
-      id: uuidv4(),
+
+    const newDonor = await donorsModel.create({
       wallet_address,
       name,
-      email: email || '',
-      phone: phone || '',
-      avatar_url: avatar_url || '',
-      total_donated_brl: 0,
-      total_donated_dot: 0,
-      donation_count: 0,
-      created_at: new Date(),
-      updated_at: new Date()
-    };
-    
-    // Adicionar aos dados mockados
-    fakeData.donors.push(newDonor);
-    
+      email,
+      phone,
+      avatar_url,
+      anonymous_by_default
+    });
+
     res.status(201).json({
-      message: 'Doador criado com sucesso',
       donor: newDonor
     });
   } catch (error) {
@@ -161,27 +121,15 @@ router.post('/', async (req, res) => {
 // PUT /api/donors/:id - Atualizar doador
 router.put('/:id', async (req, res) => {
   try {
-    const donorIndex = fakeData.donors.findIndex(d => d.id === req.params.id);
-    
-    if (donorIndex === -1) {
+    const donor = await donorsModel.update(req.params.id, req.body);
+
+    if (!donor) {
       return res.status(404).json({ error: 'Doador não encontrado' });
     }
-    
-    const updatedFields = { ...req.body, updated_at: new Date() };
-    delete updatedFields.id;
-    delete updatedFields.created_at;
-    delete updatedFields.total_donated_brl;
-    delete updatedFields.total_donated_dot;
-    delete updatedFields.donation_count;
-    
-    fakeData.donors[donorIndex] = {
-      ...fakeData.donors[donorIndex],
-      ...updatedFields
-    };
-    
+
     res.json({
       message: 'Doador atualizado com sucesso',
-      donor: fakeData.donors[donorIndex]
+      donor
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -192,42 +140,33 @@ router.put('/:id', async (req, res) => {
 router.get('/:id/donations', async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
-    
-    const donor = fakeData.donors.find(d => d.id === req.params.id);
+
+    const donor = await donorsModel.findById(req.params.id);
     if (!donor) {
       return res.status(404).json({ error: 'Doador não encontrado' });
     }
-    
-    const donations = fakeData.donations
-      .filter(d => d.donor_id === donor.id)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedDonations = donations.slice(startIndex, endIndex);
-    
+
+    const result = await donationsModel.findByDonor(donor.id, page, limit);
+
     // Adicionar informações da organização
-    const donationsWithOrg = paginatedDonations.map(donation => {
-      const organization = fakeData.organizations.find(o => o.id === donation.organization_id);
-      return {
-        ...donation,
-        organization: organization ? {
-          id: organization.id,
-          name: organization.name,
-          logo_url: organization.logo_url,
-          category: organization.category
-        } : null
-      };
-    });
-    
+    const donationsWithOrg = await Promise.all(
+      result.donations.map(async (donation) => {
+        const organization = await organizationsModel.findById(donation.organization_id);
+        return {
+          ...donation,
+          organization: organization ? {
+            id: organization.id,
+            name: organization.name,
+            logo_url: organization.logo_url,
+            category: organization.category
+          } : null
+        };
+      })
+    );
+
     res.json({
       donations: donationsWithOrg,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(donations.length / limit),
-        totalItems: donations.length,
-        itemsPerPage: parseInt(limit)
-      }
+      pagination: result.pagination
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -237,17 +176,19 @@ router.get('/:id/donations', async (req, res) => {
 // GET /api/donors/:id/stats - Estatísticas do doador
 router.get('/:id/stats', async (req, res) => {
   try {
-    const donor = fakeData.donors.find(d => d.id === req.params.id);
+    const donor = await donorsModel.findById(req.params.id);
     if (!donor) {
       return res.status(404).json({ error: 'Doador não encontrado' });
     }
-    
-    const donations = fakeData.donations.filter(d => d.donor_id === donor.id);
-    
+
+    // Buscar todas as doações do doador (sem paginação para estatísticas)
+    const allDonationsResult = await donationsModel.findByDonor(donor.id, 1, 10000);
+    const donations = allDonationsResult.donations;
+
     // Estatísticas por categoria
     const categoryStats = {};
-    donations.forEach(donation => {
-      const org = fakeData.organizations.find(o => o.id === donation.organization_id);
+    for (const donation of donations) {
+      const org = await organizationsModel.findById(donation.organization_id);
       if (org) {
         if (!categoryStats[org.category]) {
           categoryStats[org.category] = {
@@ -257,11 +198,11 @@ router.get('/:id/stats', async (req, res) => {
           };
         }
         categoryStats[org.category].count++;
-        categoryStats[org.category].total_brl += donation.amount_brl;
-        categoryStats[org.category].total_dot += donation.amount_dot;
+        categoryStats[org.category].total_brl += parseFloat(donation.amount_brl);
+        categoryStats[org.category].total_dot += parseFloat(donation.amount_dot);
       }
-    });
-    
+    }
+
     // Estatísticas por mês
     const monthlyStats = {};
     donations.forEach(donation => {
@@ -274,10 +215,10 @@ router.get('/:id/stats', async (req, res) => {
         };
       }
       monthlyStats[month].count++;
-      monthlyStats[month].total_brl += donation.amount_brl;
-      monthlyStats[month].total_dot += donation.amount_dot;
+      monthlyStats[month].total_brl += parseFloat(donation.amount_brl);
+      monthlyStats[month].total_dot += parseFloat(donation.amount_dot);
     });
-    
+
     res.json({
       donor_id: donor.id,
       summary: {

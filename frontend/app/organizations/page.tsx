@@ -1,104 +1,44 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Globe, Search, MapPin, Heart, TrendingUp, Users } from "lucide-react"
-
-// Mock data for organizations
-const mockOrganizations = [
-  {
-    id: "1",
-    name: "Instituto Esperança",
-    description:
-      "Trabalhamos para levar educação de qualidade para crianças em comunidades carentes, oferecendo aulas de reforço, atividades culturais e apoio psicológico.",
-    country: "Brasil",
-    category: "Educação",
-    currency: "BRLA",
-    totalReceived: "R$ 45.230",
-    supporters: 127,
-    verified: true,
-  },
-  {
-    id: "2",
-    name: "Green Earth Foundation",
-    description:
-      "Dedicated to environmental conservation and reforestation projects across Latin America. We plant trees and educate communities about sustainability.",
-    country: "Colômbia",
-    category: "Meio Ambiente",
-    currency: "USDC",
-    totalReceived: "$12,450",
-    supporters: 89,
-    verified: true,
-  },
-  {
-    id: "3",
-    name: "Saúde Para Todos",
-    description:
-      "Fornecemos atendimento médico gratuito e medicamentos para famílias de baixa renda, além de campanhas de prevenção e educação em saúde.",
-    country: "Brasil",
-    category: "Saúde",
-    currency: "BRLA",
-    totalReceived: "R$ 78.900",
-    supporters: 234,
-    verified: true,
-  },
-  {
-    id: "4",
-    name: "Animal Rescue Mexico",
-    description:
-      "We rescue, rehabilitate, and rehome abandoned animals. Our mission is to reduce animal suffering and promote responsible pet ownership.",
-    country: "México",
-    category: "Proteção Animal",
-    currency: "USDT",
-    totalReceived: "$8,320",
-    supporters: 56,
-    verified: false,
-  },
-  {
-    id: "5",
-    name: "Arte e Cultura Viva",
-    description:
-      "Promovemos acesso à arte e cultura em periferias através de oficinas gratuitas de música, teatro, dança e artes visuais para jovens.",
-    country: "Brasil",
-    category: "Cultura",
-    currency: "BRLA",
-    totalReceived: "R$ 23.450",
-    supporters: 67,
-    verified: true,
-  },
-  {
-    id: "6",
-    name: "Food for All",
-    description:
-      "Fighting hunger by distributing meals to homeless people and low-income families. We also run community kitchens and food education programs.",
-    country: "Argentina",
-    category: "Combate à Pobreza",
-    currency: "USDC",
-    totalReceived: "$15,670",
-    supporters: 143,
-    verified: true,
-  },
-]
+import { Globe, Search, MapPin, Heart, TrendingUp, Users, Loader2 } from "lucide-react"
+import { organizationsService, type Organization } from "@/lib/services/organizations.service"
 
 export default function OrganizationsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("all")
-  const [countryFilter, setCountryFilter] = useState("all")
+  const [organizations, setOrganizations] = useState<Organization[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const filteredOrganizations = mockOrganizations.filter((org) => {
-    const matchesSearch =
-      org.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      org.description.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory = categoryFilter === "all" || org.category === categoryFilter
-    const matchesCountry = countryFilter === "all" || org.country === countryFilter
+  // Fetch organizations from API
+  useEffect(() => {
+    async function fetchOrganizations() {
+      try {
+        setLoading(true)
+        const params: any = { limit: 100, status: "active" }
+        if (categoryFilter !== "all") params.category = categoryFilter
+        if (searchQuery) params.search = searchQuery
 
-    return matchesSearch && matchesCategory && matchesCountry
-  })
+        const result = await organizationsService.getAll(params)
+        setOrganizations(result.organizations || [])
+      } catch (err: any) {
+        setError(err.message || "Erro ao carregar organizações")
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchOrganizations()
+  }, [categoryFilter, searchQuery])
+
+  const filteredOrganizations = organizations
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -158,18 +98,6 @@ export default function OrganizationsPage() {
                 <SelectItem value="Cultura">Cultura</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={countryFilter} onValueChange={setCountryFilter}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="País" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos Países</SelectItem>
-                <SelectItem value="Brasil">Brasil</SelectItem>
-                <SelectItem value="Argentina">Argentina</SelectItem>
-                <SelectItem value="México">México</SelectItem>
-                <SelectItem value="Colômbia">Colômbia</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </div>
       </section>
@@ -184,7 +112,21 @@ export default function OrganizationsPage() {
             </p>
           </div>
 
-          {filteredOrganizations.length === 0 ? (
+          {loading ? (
+            <div className="text-center py-12">
+              <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
+              <p className="text-muted-foreground">Carregando organizações...</p>
+            </div>
+          ) : error ? (
+            <Card className="p-12 text-center">
+              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+                <Search className="w-8 h-8 text-destructive" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Erro ao carregar organizações</h3>
+              <p className="text-muted-foreground mb-4">{error}</p>
+              <Button onClick={() => window.location.reload()}>Tentar Novamente</Button>
+            </Card>
+          ) : filteredOrganizations.length === 0 ? (
             <Card className="p-12 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
                 <Search className="w-8 h-8 text-muted-foreground" />
@@ -198,10 +140,10 @@ export default function OrganizationsPage() {
                 <Card key={org.id} className="flex flex-col hover:shadow-lg transition-shadow">
                   <CardHeader>
                     <div className="flex items-start justify-between mb-2">
-                      <Badge variant={org.verified ? "default" : "secondary"} className="mb-2">
+                      <Badge variant={org.status === "active" ? "default" : "secondary"} className="mb-2">
                         {org.category}
                       </Badge>
-                      {org.verified && (
+                      {org.status === "active" && (
                         <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                           <span className="text-primary-foreground text-xs">✓</span>
                         </div>
@@ -210,26 +152,26 @@ export default function OrganizationsPage() {
                     <CardTitle className="text-xl">{org.name}</CardTitle>
                     <CardDescription className="flex items-center gap-1 text-sm">
                       <MapPin className="w-3 h-3" />
-                      {org.country}
+                      {org.email}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1">
-                    <p className="text-sm text-muted-foreground line-clamp-3">{org.description}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-3">{org.description || "Sem descrição disponível"}</p>
 
                     <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-border">
                       <div>
                         <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
                           <TrendingUp className="w-3 h-3" />
-                          <span>Total Recebido</span>
+                          <span>Total (BRL)</span>
                         </div>
-                        <p className="font-semibold text-sm">{org.totalReceived}</p>
+                        <p className="font-semibold text-sm">R$ {org.total_received_brl?.toFixed(2) || "0.00"}</p>
                       </div>
                       <div>
                         <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
-                          <Users className="w-3 h-3" />
-                          <span>Apoiadores</span>
+                          <TrendingUp className="w-3 h-3" />
+                          <span>Total (DOT)</span>
                         </div>
-                        <p className="font-semibold text-sm">{org.supporters}</p>
+                        <p className="font-semibold text-sm">{org.total_received_dot?.toFixed(4) || "0.0000"}</p>
                       </div>
                     </div>
                   </CardContent>

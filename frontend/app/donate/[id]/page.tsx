@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -24,34 +24,43 @@ import {
   Shield,
   Zap,
 } from "lucide-react"
-
-// Mock organization data
-const mockOrganization = {
-  id: "1",
-  name: "Instituto Esperança",
-  description:
-    "Trabalhamos para levar educação de qualidade para crianças em comunidades carentes, oferecendo aulas de reforço, atividades culturais e apoio psicológico.",
-  country: "Brasil",
-  category: "Educação",
-  currency: "BRLA",
-  totalReceived: "R$ 45.230",
-  supporters: 127,
-  verified: true,
-  walletAddress: "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-}
+import { useWallet } from "@/lib/contexts/wallet-context"
+import { organizationsService, type Organization } from "@/lib/services/organizations.service"
+import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
 
 export default function DonatePage() {
   const params = useParams()
   const router = useRouter()
+  const { selectedAccount, isConnected, connectWallet } = useWallet()
   const [amount, setAmount] = useState("")
-  const [stablecoin, setStablecoin] = useState("USDC")
+  const [currency, setCurrency] = useState("DOT")
+  const [message, setMessage] = useState("")
+  const [anonymous, setAnonymous] = useState(false)
   const [status, setStatus] = useState<DonationStatus>("idle")
   const [error, setError] = useState("")
   const [txHash, setTxHash] = useState("")
+  const [organization, setOrganization] = useState<Organization | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  const organization = mockOrganization // In real app, fetch by params.id
+  useEffect(() => {
+    async function fetchOrganization() {
+      try {
+        setLoading(true)
+        const data = await organizationsService.getById(params.id as string)
+        setOrganization(data)
+      } catch (err: any) {
+        setError("Organização não encontrada")
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (params.id) {
+      fetchOrganization()
+    }
+  }, [params.id])
 
   const quickAmounts = [10, 25, 50, 100]
 
@@ -69,14 +78,42 @@ export default function DonatePage() {
       return
     }
 
+    if (!isConnected || !selectedAccount) {
+      setError("Por favor, conecte sua carteira primeiro")
+      await connectWallet()
+      return
+    }
+
+    if (!organization) {
+      setError("Organização não encontrada")
+      return
+    }
+
     setStatus("processing")
 
-    // Simulate blockchain transaction
-    setTimeout(() => {
-      const mockTxHash = "0x" + Math.random().toString(16).substring(2, 66)
-      setTxHash(mockTxHash)
+    try {
+      // Register donation in backend
+      // Note: In a real implementation, you would:
+      // 1. Connect to Polkadot contract
+      // 2. Call donate() method with payable amount
+      // 3. Get transaction hash
+      // 4. Send hash to backend
+
+      const response = await donationsService.create({
+        donor_wallet_address: selectedAccount.address,
+        organization_wallet_address: organization.wallet_address,
+        amount: Number.parseFloat(amount),
+        currency: currency as "BRL" | "DOT",
+        message: message || undefined,
+        anonymous,
+      })
+
+      setTxHash(response.donation.transaction_hash)
       setStatus("success")
-    }, 3000)
+    } catch (err: any) {
+      setError(err.message || "Erro ao processar doação")
+      setStatus("error")
+    }
   }
 
   const handleNewDonation = () => {
@@ -84,6 +121,32 @@ export default function DonatePage() {
     setStatus("idle")
     setError("")
     setTxHash("")
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Carregando dados da organização...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!organization) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-12 pb-12 text-center">
+            <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Organização não encontrada</h2>
+            <p className="text-muted-foreground mb-6">A organização que você está procurando não existe.</p>
+            <Button onClick={() => router.push("/organizations")}>Ver todas as organizações</Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   if (status === "success") {
@@ -98,7 +161,7 @@ export default function DonatePage() {
             <p className="text-muted-foreground mb-8">
               Sua doação de{" "}
               <span className="font-semibold text-foreground">
-                {amount} {stablecoin}
+                {amount} {currency}
               </span>{" "}
               foi enviada para <span className="font-semibold text-foreground">{organization.name}</span>
             </p>
@@ -168,7 +231,7 @@ export default function DonatePage() {
                 <CardHeader>
                   <div className="flex items-start justify-between mb-2">
                     <Badge variant="default">{organization.category}</Badge>
-                    {organization.verified && (
+                    {organization.status === "active" && (
                       <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                         <span className="text-primary-foreground text-xs">✓</span>
                       </div>
@@ -177,7 +240,7 @@ export default function DonatePage() {
                   <CardTitle className="text-2xl">{organization.name}</CardTitle>
                   <CardDescription className="flex items-center gap-1">
                     <MapPin className="w-4 h-4" />
-                    {organization.country}
+                    {organization.email}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -189,16 +252,16 @@ export default function DonatePage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <TrendingUp className="w-4 h-4" />
-                        <span>Total Recebido</span>
+                        <span>Total Recebido (BRL)</span>
                       </div>
-                      <span className="font-semibold">{organization.totalReceived}</span>
+                      <span className="font-semibold">R$ {organization.total_received_brl.toFixed(2)}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Heart className="w-4 h-4" />
-                        <span>Apoiadores</span>
+                        <TrendingUp className="w-4 h-4" />
+                        <span>Total Recebido (DOT)</span>
                       </div>
-                      <span className="font-semibold">{organization.supporters}</span>
+                      <span className="font-semibold">{organization.total_received_dot.toFixed(4)} DOT</span>
                     </div>
                   </div>
 
@@ -206,7 +269,7 @@ export default function DonatePage() {
 
                   <div>
                     <p className="text-xs text-muted-foreground mb-2">Endereço da Carteira</p>
-                    <p className="text-xs font-mono break-all bg-muted p-2 rounded">{organization.walletAddress}</p>
+                    <p className="text-xs font-mono break-all bg-muted p-2 rounded">{organization.wallet_address}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -240,20 +303,18 @@ export default function DonatePage() {
                     )}
 
                     <div className="space-y-2">
-                      <Label htmlFor="stablecoin">Stablecoin para Doação</Label>
-                      <Select value={stablecoin} onValueChange={setStablecoin} disabled={status === "processing"}>
+                      <Label htmlFor="currency">Moeda para Doação</Label>
+                      <Select value={currency} onValueChange={setCurrency} disabled={status === "processing"}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="USDC">USDC (Dólar Americano)</SelectItem>
-                          <SelectItem value="USDT">USDT (Tether)</SelectItem>
-                          <SelectItem value="BRLA">BRLA (Real Brasileiro)</SelectItem>
-                          <SelectItem value="EURC">EURC (Euro)</SelectItem>
+                          <SelectItem value="DOT">DOT (Polkadot)</SelectItem>
+                          <SelectItem value="BRL">BRL (Real Brasileiro)</SelectItem>
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-muted-foreground">
-                        A organização receberá em {organization.currency} automaticamente
+                        Sua doação será processada na blockchain Polkadot
                       </p>
                     </div>
 
@@ -275,9 +336,20 @@ export default function DonatePage() {
                           className="text-lg h-12"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                          {stablecoin}
+                          {currency}
                         </span>
                       </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="message">Mensagem (opcional)</Label>
+                      <Input
+                        id="message"
+                        placeholder="Deixe uma mensagem de apoio..."
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        disabled={status === "processing"}
+                      />
                     </div>
 
                     <div className="space-y-2">
@@ -306,29 +378,28 @@ export default function DonatePage() {
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Você doa</span>
                           <span className="font-medium">
-                            {amount || "0"} {stablecoin}
+                            {amount || "0"} {currency}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Organização recebe</span>
                           <span className="font-medium">
-                            {amount || "0"} {organization.currency}
+                            {amount || "0"} {currency}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">Taxa de rede</span>
-                          <span className="font-medium text-primary">~$0.50</span>
+                          <span className="text-muted-foreground">Taxa estimada</span>
+                          <span className="font-medium text-primary">~0.01 DOT</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3 p-4 bg-primary/5 rounded-lg border border-primary/20">
-                      <Zap className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div className="text-sm">
-                        <p className="font-medium text-foreground mb-1">Conversão automática via blockchain</p>
+                        <p className="font-medium text-foreground mb-1">Doação segura e transparente</p>
                         <p className="text-muted-foreground">
-                          Sua doação será convertida instantaneamente para a moeda local da organização usando
-                          protocolos de interoperabilidade.
+                          Sua doação é processada diretamente na blockchain Polkadot e pode ser auditada por qualquer pessoa.
                         </p>
                       </div>
                     </div>

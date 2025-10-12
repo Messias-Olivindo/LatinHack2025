@@ -13,9 +13,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Globe, ArrowLeft, Building2, CheckCircle2, Wallet } from "lucide-react"
+import { useWallet } from "@/lib/contexts/wallet-context"
+import { organizationsService } from "@/lib/services/organizations.service"
 
 export default function OrganizationRegisterPage() {
   const router = useRouter()
+  const { selectedAccount, isConnected, connectWallet } = useWallet()
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -28,8 +31,11 @@ export default function OrganizationRegisterPage() {
     password: "",
     confirmPassword: "",
     description: "",
+    category: "",
     country: "",
     localCurrency: "",
+    website: "",
+    phone: "",
     walletOption: "create", // 'create' or 'connect'
     walletAddress: "",
   })
@@ -65,7 +71,7 @@ export default function OrganizationRegisterPage() {
     e.preventDefault()
     setError("")
 
-    if (!formData.description || !formData.country || !formData.localCurrency) {
+    if (!formData.description || !formData.category || !formData.country) {
       setError("Por favor, preencha todos os campos obrigatórios")
       return
     }
@@ -78,22 +84,52 @@ export default function OrganizationRegisterPage() {
     setError("")
     setLoading(true)
 
-    if (formData.walletOption === "connect" && !formData.walletAddress) {
-      setError("Por favor, insira o endereço da carteira")
-      setLoading(false)
-      return
-    }
+    try {
+      let walletAddress = ""
 
-    // Simulate API call
-    setTimeout(() => {
+      // Get wallet address
+      if (formData.walletOption === "connect") {
+        if (!isConnected || !selectedAccount) {
+          await connectWallet()
+        }
+        if (!selectedAccount) {
+          setError("Por favor, conecte sua carteira")
+          setLoading(false)
+          return
+        }
+        walletAddress = selectedAccount.address
+      } else {
+        // For "create" option, use connected wallet or ask to connect
+        if (!isConnected || !selectedAccount) {
+          setError("Por favor, conecte sua carteira primeiro")
+          setLoading(false)
+          return
+        }
+        walletAddress = selectedAccount.address
+      }
+
+      // Call backend API
+      const response = await organizationsService.create({
+        wallet_address: walletAddress,
+        name: formData.organizationName,
+        description: formData.description,
+        email: formData.email,
+        phone: formData.phone,
+        category: formData.category || "outros",
+        website: formData.website,
+      })
+
       setSuccess(true)
-      setLoading(false)
 
       // Redirect after success
       setTimeout(() => {
         router.push("/dashboard/organization")
       }, 2000)
-    }, 1500)
+    } catch (err: any) {
+      setError(err.message || "Erro ao cadastrar organização. Tente novamente.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (success) {
@@ -249,6 +285,50 @@ export default function OrganizationRegisterPage() {
                     required
                   />
                   <p className="text-xs text-muted-foreground">Esta descrição será exibida para potenciais doadores</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="category">
+                    Categoria <span className="text-destructive">*</span>
+                  </Label>
+                  <Select value={formData.category} onValueChange={(value) => handleInputChange("category", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a categoria" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="educacao">Educação</SelectItem>
+                      <SelectItem value="saude">Saúde</SelectItem>
+                      <SelectItem value="meio_ambiente">Meio Ambiente</SelectItem>
+                      <SelectItem value="assistencia_social">Assistência Social</SelectItem>
+                      <SelectItem value="cultura">Cultura</SelectItem>
+                      <SelectItem value="esporte">Esporte</SelectItem>
+                      <SelectItem value="animais">Proteção Animal</SelectItem>
+                      <SelectItem value="direitos_humanos">Direitos Humanos</SelectItem>
+                      <SelectItem value="outros">Outros</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="website">Website</Label>
+                  <Input
+                    id="website"
+                    type="url"
+                    placeholder="https://www.suaorganizacao.org"
+                    value={formData.website}
+                    onChange={(e) => handleInputChange("website", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Telefone</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="(11) 99999-9999"
+                    value={formData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                  />
                 </div>
 
                 <div className="space-y-2">

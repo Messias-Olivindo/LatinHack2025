@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { OrganizationQuickView } from "@/components/organization-quick-view"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Globe,
   TrendingUp,
@@ -18,121 +20,126 @@ import {
   LogOut,
   Calendar,
   DollarSign,
+  Loader2,
+  AlertCircle,
 } from "lucide-react"
-
-// Mock data
-const mockReceivedDonations = [
-  {
-    id: "1",
-    donor: "Doador Anônimo",
-    donorId: null,
-    amount: "50",
-    currency: "BRLA",
-    originalAmount: "50",
-    originalCurrency: "USDC",
-    date: "2025-01-15",
-    status: "completed",
-    txHash: "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-  },
-  {
-    id: "2",
-    donor: "João Silva",
-    donorId: "investor-1",
-    amount: "100",
-    currency: "BRLA",
-    originalAmount: "100",
-    originalCurrency: "USDT",
-    date: "2025-01-12",
-    status: "completed",
-    txHash: "0x8f3d2a1b9c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a",
-  },
-  {
-    id: "3",
-    donor: "Maria Santos",
-    donorId: "investor-2",
-    amount: "75",
-    currency: "BRLA",
-    originalAmount: "75",
-    originalCurrency: "USDC",
-    date: "2025-01-08",
-    status: "completed",
-    txHash: "0x1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-  },
-  {
-    id: "4",
-    donor: "Pedro Costa",
-    donorId: "investor-3",
-    amount: "200",
-    currency: "BRLA",
-    originalAmount: "200",
-    originalCurrency: "USDC",
-    date: "2025-01-03",
-    status: "completed",
-    txHash: "0x9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e",
-  },
-]
-
-const donorsData: Record<string, any> = {
-  "investor-1": {
-    id: "investor-1",
-    name: "João Silva",
-    description: "Investidor ativo em causas sociais, com foco em educação e desenvolvimento comunitário.",
-    country: "Brasil",
-    city: "São Paulo",
-    category: "Doador Individual",
-    totalReceived: "R$ 0",
-    totalSent: "R$ 5.230",
-    supporters: 0,
-    verified: true,
-    profileImage: "/male-avatar.png",
-  },
-  "investor-2": {
-    id: "investor-2",
-    name: "Maria Santos",
-    description: "Apoiadora de projetos de saúde e bem-estar social em comunidades carentes.",
-    country: "Brasil",
-    city: "Rio de Janeiro",
-    category: "Doadora Individual",
-    totalReceived: "R$ 0",
-    totalSent: "R$ 3.450",
-    supporters: 0,
-    verified: true,
-    profileImage: "/female-avatar.png",
-  },
-  "investor-3": {
-    id: "investor-3",
-    name: "Pedro Costa",
-    description: "Empresário filantropo dedicado a causas ambientais e educacionais.",
-    country: "Brasil",
-    city: "Brasília",
-    category: "Doador Individual",
-    totalReceived: "R$ 0",
-    totalSent: "R$ 12.800",
-    supporters: 0,
-    verified: true,
-    profileImage: "/person-avatar-businessman.jpg",
-  },
-}
-
-const stats = {
-  totalReceived: "R$ 45.230",
-  supporters: 127,
-  lastDonation: "15 Jan 2025",
-  thisMonth: "R$ 8.450",
-}
+import { useWallet } from "@/lib/contexts/wallet-context"
+import { organizationsService, type Organization } from "@/lib/services/organizations.service"
+import { WalletConnect } from "@/components/wallet/wallet-connect"
+import { WithdrawalDialog } from "@/components/withdrawal/withdrawal-dialog"
 
 export default function OrganizationDashboard() {
+  const router = useRouter()
+  const { selectedAccount, isConnected } = useWallet()
   const [activeTab, setActiveTab] = useState("overview")
   const [selectedDonor, setSelectedDonor] = useState<string | null>(null)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
 
-  const handleDonorClick = (donorId: string | null) => {
-    if (donorId && donorsData[donorId]) {
-      setSelectedDonor(donorId)
-      setQuickViewOpen(true)
+  // Real data states
+  const [organization, setOrganization] = useState<Organization | null>(null)
+  const [donations, setDonations] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Fetch organization data
+  useEffect(() => {
+    async function fetchOrganizationData() {
+      if (!selectedAccount) {
+        setLoading(false)
+        return
+      }
+
+      try {
+        setLoading(true)
+        setError(null)
+
+        // Try to find organization by wallet address
+        // Since we don't have a direct endpoint for this, we'll fetch all and filter
+        // In production, you'd want an endpoint like /api/organizations/by-wallet/:address
+        const allOrgs = await organizationsService.getAll({ limit: 100 })
+        const myOrg = allOrgs.organizations?.find(
+          (org) => org.wallet_address === selectedAccount.address
+        )
+
+        if (!myOrg) {
+          setError("Organização não encontrada para esta carteira")
+          setLoading(false)
+          return
+        }
+
+        setOrganization(myOrg)
+
+        // Fetch donations for this organization
+        const donationsData = await organizationsService.getDonations(myOrg.id, 1, 20)
+        setDonations(donationsData.donations || [])
+      } catch (err: any) {
+        setError(err.message || "Erro ao carregar dados da organização")
+      } finally {
+        setLoading(false)
+      }
     }
+
+    fetchOrganizationData()
+  }, [selectedAccount])
+
+  const handleDonorClick = (donorId: string | null) => {
+    // TODO: Implement donor quick view
   }
 
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Carregando dashboard...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show wallet not connected
+  if (!isConnected || !selectedAccount) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-12 pb-12 text-center">
+            <Wallet className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Conecte sua Carteira</h2>
+            <p className="text-muted-foreground mb-6">
+              Para acessar o dashboard da organização, conecte sua carteira Polkadot.
+            </p>
+            <WalletConnect />
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-12 pb-12 text-center">
+            <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Erro</h2>
+            <p className="text-muted-foreground mb-6">{error}</p>
+            <div className="space-y-2">
+              <Button onClick={() => router.push("/auth/register/organization")} className="w-full">
+                Registrar Organização
+              </Button>
+              <Button variant="outline" onClick={() => window.location.reload()} className="w-full">
+                Tentar Novamente
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Show main dashboard
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
       {/* Header */}
@@ -145,11 +152,8 @@ export default function OrganizationDashboard() {
             <span className="font-semibold text-xl">DonateChain</span>
           </Link>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm">
-              <Settings className="w-4 h-4 mr-2" />
-              Configurações
-            </Button>
-            <Button variant="ghost" size="sm">
+            <WalletConnect />
+            <Button variant="ghost" size="sm" onClick={() => router.push("/")}>
               <LogOut className="w-4 h-4 mr-2" />
               Sair
             </Button>
@@ -160,54 +164,65 @@ export default function OrganizationDashboard() {
       <div className="flex-1 py-8 px-4">
         <div className="container mx-auto max-w-7xl">
           {/* Welcome Section */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">Instituto Esperança</h1>
-            <p className="text-muted-foreground">Painel de controle da sua organização</p>
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold mb-2">{organization?.name || "Minha Organização"}</h1>
+              <p className="text-muted-foreground">Painel de controle da sua organização</p>
+            </div>
+            {organization && <WithdrawalDialog organization={organization} onSuccess={() => window.location.reload()} />}
           </div>
 
           {/* Stats Cards */}
           <div className="grid md:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Recebido</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Recebido (BRL)</CardTitle>
                 <TrendingUp className="w-4 h-4 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{stats.totalReceived}</div>
+                <div className="text-3xl font-bold">
+                  R$ {organization?.total_received_brl?.toFixed(2) || "0.00"}
+                </div>
                 <p className="text-xs text-muted-foreground mt-1">Desde o início</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Este Mês</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Recebido (DOT)</CardTitle>
                 <DollarSign className="w-4 h-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{stats.thisMonth}</div>
-                <p className="text-xs text-muted-foreground mt-1">Janeiro 2025</p>
+                <div className="text-3xl font-bold">
+                  {organization?.total_received_dot?.toFixed(4) || "0.0000"} DOT
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Desde o início</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Apoiadores</CardTitle>
-                <Users className="w-4 h-4 text-primary" />
+                <CardTitle className="text-sm font-medium text-muted-foreground">Saldo Disponível</CardTitle>
+                <Wallet className="w-4 h-4 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{stats.supporters}</div>
-                <p className="text-xs text-muted-foreground mt-1">Doadores únicos</p>
+                <div className="text-2xl font-bold">
+                  R$ {organization?.balance_brl?.toFixed(2) || "0.00"}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {organization?.balance_dot?.toFixed(4) || "0.0000"} DOT
+                </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Última Doação</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total de Doações</CardTitle>
                 <Calendar className="w-4 h-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{stats.lastDonation}</div>
-                <p className="text-xs text-muted-foreground mt-1">Há 5 dias</p>
+                <div className="text-3xl font-bold">{donations.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">Doações recebidas</p>
               </CardContent>
             </Card>
           </div>
@@ -226,44 +241,47 @@ export default function OrganizationDashboard() {
                   <CardDescription>Últimas doações recebidas pela sua organização</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    {mockReceivedDonations.slice(0, 3).map((donation) => (
-                      <div
-                        key={donation.id}
-                        className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                            <ArrowDownRight className="w-5 h-5 text-accent" />
+                  {donations.length === 0 ? (
+                    <div className="text-center py-12">
+                      <ArrowDownRight className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">Nenhuma doação recebida ainda</p>
+                      <p className="text-sm text-muted-foreground mt-2">
+                        Compartilhe o link da sua organização para começar a receber doações
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {donations.slice(0, 3).map((donation: any) => (
+                        <div
+                          key={donation.id}
+                          className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                              <ArrowDownRight className="w-5 h-5 text-accent" />
+                            </div>
+                            <div>
+                              <p className="font-semibold">
+                                {donation.anonymous ? "Doador Anônimo" : donation.donor?.name || "Doador"}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {new Date(donation.created_at).toLocaleDateString("pt-BR")} •{" "}
+                                {donation.amount_brl.toFixed(2)} BRL / {donation.amount_dot.toFixed(4)} DOT
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            {donation.donorId ? (
-                              <button
-                                onClick={() => handleDonorClick(donation.donorId)}
-                                className="font-semibold hover:text-primary transition-colors text-left"
-                              >
-                                {donation.donor}
-                              </button>
-                            ) : (
-                              <p className="font-semibold">{donation.donor}</p>
-                            )}
-                            <p className="text-sm text-muted-foreground">
-                              {new Date(donation.date).toLocaleDateString("pt-BR")} • Convertido de{" "}
-                              {donation.originalAmount} {donation.originalCurrency}
+                          <div className="text-right">
+                            <p className="font-semibold text-lg">
+                              {donation.amount} {donation.currency}
                             </p>
+                            <Badge variant="default" className="mt-1">
+                              {donation.status === "confirmed" ? "Confirmada" : donation.status}
+                            </Badge>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-semibold text-lg">
-                            {donation.amount} {donation.currency}
-                          </p>
-                          <Badge variant="default" className="mt-1">
-                            Recebida
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -280,11 +298,19 @@ export default function OrganizationDashboard() {
                       </div>
                       <div>
                         <p className="font-semibold">Carteira Principal</p>
-                        <p className="text-sm text-muted-foreground font-mono">0x742d...f0bEb</p>
+                        <p className="text-sm text-muted-foreground font-mono">
+                          {organization?.wallet_address.slice(0, 10)}...{organization?.wallet_address.slice(-8)}
+                        </p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm">
-                      <ExternalLink className="w-4 h-4" />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        navigator.clipboard.writeText(organization?.wallet_address || "")
+                      }}
+                    >
+                      Copiar
                     </Button>
                   </div>
                 </CardContent>
@@ -298,58 +324,64 @@ export default function OrganizationDashboard() {
                   <CardDescription>Todas as doações recebidas registradas na blockchain</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    {mockReceivedDonations.map((donation) => (
-                      <div
-                        key={donation.id}
-                        className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
-                              <ArrowDownRight className="w-4 h-4 text-accent" />
+                  {donations.length === 0 ? (
+                    <div className="text-center py-12">
+                      <ArrowDownRight className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">Nenhuma doação recebida ainda</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {donations.map((donation: any) => (
+                        <div
+                          key={donation.id}
+                          className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
+                                <ArrowDownRight className="w-4 h-4 text-accent" />
+                              </div>
+                              <div>
+                                <p className="font-semibold">
+                                  {donation.anonymous ? "Doador Anônimo" : donation.donor?.name || "Doador"}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {new Date(donation.created_at).toLocaleDateString("pt-BR", {
+                                    day: "2-digit",
+                                    month: "long",
+                                    year: "numeric",
+                                  })}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              {donation.donorId ? (
-                                <button
-                                  onClick={() => handleDonorClick(donation.donorId)}
-                                  className="font-semibold hover:text-primary transition-colors text-left"
-                                >
-                                  {donation.donor}
-                                </button>
-                              ) : (
-                                <p className="font-semibold">{donation.donor}</p>
-                              )}
+                            <div className="ml-11">
                               <p className="text-xs text-muted-foreground">
-                                {new Date(donation.date).toLocaleDateString("pt-BR", {
-                                  day: "2-digit",
-                                  month: "long",
-                                  year: "numeric",
-                                })}
+                                {donation.amount_brl.toFixed(2)} BRL / {donation.amount_dot.toFixed(4)} DOT
                               </p>
+                              {donation.transaction_hash && (
+                                <p className="text-xs text-muted-foreground font-mono">
+                                  TX: {donation.transaction_hash.slice(0, 20)}...
+                                </p>
+                              )}
+                              {donation.message && (
+                                <p className="text-xs text-muted-foreground italic mt-1">
+                                  &quot;{donation.message}&quot;
+                                </p>
+                              )}
                             </div>
                           </div>
-                          <div className="ml-11">
-                            <p className="text-xs text-muted-foreground">
-                              Convertido de {donation.originalAmount} {donation.originalCurrency}
+                          <div className="text-right">
+                            <p className="font-semibold text-lg">
+                              {donation.amount} {donation.currency}
                             </p>
-                            <p className="text-xs text-muted-foreground font-mono">
-                              TX: {donation.txHash.slice(0, 20)}...
-                            </p>
+                            <Badge variant="default" className="mt-1">
+                              {donation.status === "confirmed" ? "Confirmada" : donation.status}
+                            </Badge>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-semibold text-lg">
-                            {donation.amount} {donation.currency}
-                          </p>
-                          <Button variant="ghost" size="sm" className="h-auto p-0 text-primary hover:bg-transparent">
-                            Ver na blockchain
-                            <ExternalLink className="w-3 h-3 ml-1" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -357,13 +389,6 @@ export default function OrganizationDashboard() {
         </div>
       </div>
 
-      {selectedDonor && donorsData[selectedDonor] && (
-        <OrganizationQuickView
-          open={quickViewOpen}
-          onOpenChange={setQuickViewOpen}
-          organization={donorsData[selectedDonor]}
-        />
-      )}
     </div>
   )
 }
