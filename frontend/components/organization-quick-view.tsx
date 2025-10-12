@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { MapPin, TrendingUp, Users, Heart, ExternalLink, CheckCircle2 } from "lucide-react"
+import { MapPin, TrendingUp, Users, Heart, ExternalLink, CheckCircle2, Globe, Mail } from "lucide-react"
 import Link from "next/link"
 
 interface OrganizationQuickViewProps {
@@ -13,15 +13,14 @@ interface OrganizationQuickViewProps {
   organization: {
     id: string
     name: string
-    description: string
-    country: string
-    city?: string
+    description?: string
+    email: string
     category: string
-    totalReceived: string
-    totalSent?: string
-    supporters: number
-    verified: boolean
-    profileImage?: string
+    website?: string
+    total_received_brl: number
+    total_received_dot: number
+    status: "active" | "inactive"
+    logo_url?: string
   }
 }
 
@@ -31,17 +30,21 @@ export function OrganizationQuickView({ open, onOpenChange, organization }: Orga
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-start gap-4">
-            {organization.profileImage && (
+            {organization.logo_url ? (
               <img
-                src={organization.profileImage || "/placeholder.svg"}
+                src={organization.logo_url}
                 alt={organization.name}
                 className="w-16 h-16 rounded-lg object-cover"
               />
+            ) : (
+              <div className="w-16 h-16 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Globe className="w-8 h-8 text-primary" />
+              </div>
             )}
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <DialogTitle className="text-2xl">{organization.name}</DialogTitle>
-                {organization.verified && (
+                {organization.status === "active" && (
                   <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                     <CheckCircle2 className="w-3 h-3 text-primary-foreground" />
                   </div>
@@ -49,11 +52,8 @@ export function OrganizationQuickView({ open, onOpenChange, organization }: Orga
               </div>
               <DialogDescription className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  <span>
-                    {organization.city ? `${organization.city}, ` : ""}
-                    {organization.country}
-                  </span>
+                  <Mail className="w-3 h-3" />
+                  <span>{organization.email}</span>
                 </div>
                 <Separator orientation="vertical" className="h-4" />
                 <Badge variant="secondary" className="text-xs">
@@ -68,7 +68,9 @@ export function OrganizationQuickView({ open, onOpenChange, organization }: Orga
           {/* Description */}
           <div>
             <h4 className="font-semibold mb-2">Sobre a Organização</h4>
-            <p className="text-sm text-muted-foreground leading-relaxed">{organization.description}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {organization.description || "Esta organização ainda não forneceu uma descrição."}
+            </p>
           </div>
 
           <Separator />
@@ -76,32 +78,41 @@ export function OrganizationQuickView({ open, onOpenChange, organization }: Orga
           {/* Statistics */}
           <div>
             <h4 className="font-semibold mb-3">Estatísticas</h4>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="text-center p-3 bg-muted/50 rounded-lg">
                 <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mb-1">
                   <TrendingUp className="w-3 h-3" />
-                  <span>Recebido</span>
+                  <span>Total (BRL)</span>
                 </div>
-                <p className="font-semibold">{organization.totalReceived}</p>
+                <p className="font-semibold">R$ {organization.total_received_brl.toFixed(2)}</p>
               </div>
               <div className="text-center p-3 bg-muted/50 rounded-lg">
                 <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mb-1">
-                  <Users className="w-3 h-3" />
-                  <span>Apoiadores</span>
+                  <TrendingUp className="w-3 h-3" />
+                  <span>Total (DOT)</span>
                 </div>
-                <p className="font-semibold">{organization.supporters}</p>
+                <p className="font-semibold">{organization.total_received_dot.toFixed(4)} DOT</p>
               </div>
-              {organization.totalSent && (
-                <div className="text-center p-3 bg-muted/50 rounded-lg">
-                  <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mb-1">
-                    <Heart className="w-3 h-3" />
-                    <span>Enviado</span>
-                  </div>
-                  <p className="font-semibold">{organization.totalSent}</p>
-                </div>
-              )}
             </div>
           </div>
+
+          {organization.website && (
+            <>
+              <Separator />
+              <div>
+                <h4 className="font-semibold mb-2">Website</h4>
+                <a
+                  href={organization.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-primary hover:underline flex items-center gap-1"
+                >
+                  {organization.website}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </>
+          )}
 
           {/* Actions */}
           <div className="flex gap-3">

@@ -2,49 +2,27 @@
 
 const express = require('express');
 const router = express.Router();
-const { v4: uuidv4 } = require('uuid');
-const fakeData = require('../fake_data');
+const organizationsModel = require('../models/organizations.model');
+const donationsModel = require('../models/donations.model');
+const withdrawalsModel = require('../models/withdrawals.model');
+const donorsModel = require('../models/donors.model');
 const contractService = require('../services/contract_service');
 const currencyService = require('../services/currency');
 
 // GET /api/organizations - Listar todas organizações
 router.get('/', async (req, res) => {
   try {
-    const { category, status, search, page = 1, limit = 10 } = req.query;
-    
-    let organizations = [...fakeData.organizations];
-    
-    // Filtros
-    if (category) {
-      organizations = organizations.filter(org => org.category === category);
-    }
-    
-    if (status) {
-      organizations = organizations.filter(org => org.status === status);
-    }
-    
-    if (search) {
-      const searchLower = search.toLowerCase();
-      organizations = organizations.filter(org => 
-        org.name.toLowerCase().includes(searchLower) ||
-        org.description.toLowerCase().includes(searchLower)
-      );
-    }
-    
-    // Paginação
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedOrgs = organizations.slice(startIndex, endIndex);
-    
-    res.json({
-      organizations: paginatedOrgs,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(organizations.length / limit),
-        totalItems: organizations.length,
-        itemsPerPage: parseInt(limit)
-      }
+    const { category, status, search, page, limit } = req.query;
+
+    const result = await organizationsModel.findAll({
+      category,
+      status,
+      search,
+      page,
+      limit
     });
+
+    res.json(result);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -53,21 +31,21 @@ router.get('/', async (req, res) => {
 // GET /api/organizations/:id - Obter organização específica
 router.get('/:id', async (req, res) => {
   try {
-    const organization = fakeData.organizations.find(org => org.id === req.params.id);
-    
+    const organization = await organizationsModel.findById(req.params.id);
+
     if (!organization) {
       return res.status(404).json({ error: 'Organização não encontrada' });
     }
-    
-    // Buscar doações relacionadas
-    const donations = fakeData.donations.filter(d => d.organization_id === organization.id);
-    const withdrawals = fakeData.withdrawals.filter(w => w.organization_id === organization.id);
-    
+
+    // Buscar doações e saques relacionados
+    const donationsResult = await donationsModel.findByOrganization(organization.id, 1, 5);
+    const withdrawalsResult = await withdrawalsModel.findByOrganization(organization.id, 1, 5);
+
     res.json({
       ...organization,
-      donations: donations.length,
-      withdrawals: withdrawals.length,
-      recent_donations: donations.slice(0, 5)
+      donations: donationsResult.pagination.totalItems,
+      withdrawals: withdrawalsResult.pagination.totalItems,
+      recent_donations: donationsResult.donations
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -87,45 +65,35 @@ router.post('/', async (req, res) => {
       phone,
       logo_url
     } = req.body;
-    
+
     // Validações básicas
     if (!wallet_address || !name || !email) {
-      return res.status(400).json({ 
-        error: 'Campos obrigatórios: wallet_address, name, email' 
+      return res.status(400).json({
+        error: 'Campos obrigatórios: wallet_address, name, email'
       });
     }
-    
+
     // Verificar se wallet já existe
-    const existingOrg = fakeData.organizations.find(org => org.wallet_address === wallet_address);
+    const existingOrg = await organizationsModel.findByWallet(wallet_address);
     if (existingOrg) {
       return res.status(409).json({ error: 'Wallet address já cadastrado' });
     }
-    
+
     // Registrar no contrato (mockado)
     const contractResult = await contractService.registerOrganization(wallet_address, name);
-    
-    const newOrganization = {
-      id: uuidv4(),
+
+    // Criar organização no banco de dados
+    const newOrganization = await organizationsModel.create({
       wallet_address,
       name,
-      description: description || '',
-      category: category || 'outros',
-      website: website || '',
+      description,
+      category,
+      website,
       email,
-      phone: phone || '',
-      logo_url: logo_url || '',
-      status: 'active',
-      balance_brl: 0,
-      balance_dot: 0,
-      total_received_brl: 0,
-      total_received_dot: 0,
-      created_at: new Date(),
-      updated_at: new Date()
-    };
-    
-    // Adicionar aos dados mockados
-    fakeData.organizations.push(newOrganization);
-    
+      phone,
+      logo_url
+    });
+
     res.status(201).json({
       organization: newOrganization,
       contract_transaction: contractResult
@@ -138,26 +106,15 @@ router.post('/', async (req, res) => {
 // PUT /api/organizations/:id - Atualizar organização
 router.put('/:id', async (req, res) => {
   try {
-    const organizationIndex = fakeData.organizations.findIndex(org => org.id === req.params.id);
-    
-    if (organizationIndex === -1) {
+    const organization = await organizationsModel.update(req.params.id, req.body);
+
+    if (!organization) {
       return res.status(404).json({ error: 'Organização não encontrada' });
     }
-    
-    const updatedFields = { ...req.body, updated_at: new Date() };
-    delete updatedFields.id;
-    delete updatedFields.created_at;
-    delete updatedFields.balance_brl;
-    delete updatedFields.balance_dot;
-    
-    fakeData.organizations[organizationIndex] = {
-      ...fakeData.organizations[organizationIndex],
-      ...updatedFields
-    };
-    
+
     res.json({
       message: 'Organização atualizada com sucesso',
-      organization: fakeData.organizations[organizationIndex]
+      organization
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -167,19 +124,15 @@ router.put('/:id', async (req, res) => {
 // DELETE /api/organizations/:id - Desativar organização
 router.delete('/:id', async (req, res) => {
   try {
-    const organizationIndex = fakeData.organizations.findIndex(org => org.id === req.params.id);
-    
-    if (organizationIndex === -1) {
+    const organization = await organizationsModel.delete(req.params.id);
+
+    if (!organization) {
       return res.status(404).json({ error: 'Organização não encontrada' });
     }
-    
-    // Não remove fisicamente, apenas desativa
-    fakeData.organizations[organizationIndex].status = 'inactive';
-    fakeData.organizations[organizationIndex].updated_at = new Date();
-    
+
     res.json({
       message: 'Organização desativada com sucesso',
-      organization: fakeData.organizations[organizationIndex]
+      organization
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -189,15 +142,15 @@ router.delete('/:id', async (req, res) => {
 // GET /api/organizations/:id/balance - Obter saldo da organização
 router.get('/:id/balance', async (req, res) => {
   try {
-    const organization = fakeData.organizations.find(org => org.id === req.params.id);
-    
+    const organization = await organizationsModel.findById(req.params.id);
+
     if (!organization) {
       return res.status(404).json({ error: 'Organização não encontrada' });
     }
-    
+
     // Buscar saldo do contrato (mockado)
     const contractBalance = await contractService.getOrganizationBalance(organization.wallet_address);
-    
+
     res.json({
       organization_id: organization.id,
       wallet_address: organization.wallet_address,
@@ -220,41 +173,36 @@ router.get('/:id/balance', async (req, res) => {
 router.get('/:id/donations', async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
-    
-    const organization = fakeData.organizations.find(org => org.id === req.params.id);
+
+    const organization = await organizationsModel.findById(req.params.id);
     if (!organization) {
       return res.status(404).json({ error: 'Organização não encontrada' });
     }
-    
-    const donations = fakeData.donations
-      .filter(d => d.organization_id === organization.id)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedDonations = donations.slice(startIndex, endIndex);
-    
+
+    const result = await donationsModel.findByOrganization(organization.id, page, limit);
+
     // Adicionar informações do doador
-    const donationsWithDonor = paginatedDonations.map(donation => {
-      const donor = fakeData.donors.find(d => d.id === donation.donor_id);
-      return {
-        ...donation,
-        donor: donor ? {
-          id: donor.id,
-          name: donation.anonymous ? 'Anônimo' : donor.name,
-          avatar_url: donation.anonymous ? null : donor.avatar_url
-        } : null
-      };
-    });
-    
+    const donationsWithDonor = await Promise.all(
+      result.donations.map(async (donation) => {
+        let donor = null;
+        if (donation.donor_id) {
+          donor = await donorsModel.findById(donation.donor_id);
+        }
+
+        return {
+          ...donation,
+          donor: donor ? {
+            id: donor.id,
+            name: donation.anonymous ? 'Anônimo' : donor.name,
+            avatar_url: donation.anonymous ? null : donor.avatar_url
+          } : null
+        };
+      })
+    );
+
     res.json({
       donations: donationsWithDonor,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(donations.length / limit),
-        totalItems: donations.length,
-        itemsPerPage: parseInt(limit)
-      }
+      pagination: result.pagination
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
