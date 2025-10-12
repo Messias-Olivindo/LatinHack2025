@@ -288,25 +288,26 @@ The prototype reflects the DonateChain project’s core values of simplicity, se
 
 # 5. References
 
-CIRCLE. USDC stablecoin. CoinMarketCap. Disponível em: <https://coinmarketcap.com/currencies/usdc/>. Acesso em: 10 out. 2025.
+CIRCLE. USDC stablecoin. CoinMarketCap. Available at: [https://coinmarketcap.com/currencies/usdc/](https://coinmarketcap.com/currencies/usdc/). Accessed on: Oct. 10, 2025.
 
-CONNEXT. Connext Network. Disponível em: <https://connext.network/>. Acesso em: 10 out. 2025.
+CONNEXT. Connext Network. Available at: [https://connext.network/](https://connext.network/). Accessed on: Oct. 10, 2025.
 
-FATF. Financial Action Task Force – Orientações para VASPs e stablecoins. Disponível em: <https://www.fatf-gafi.org/>. Acesso em: 10 out. 2025.
+FATF. Financial Action Task Force – Guidelines for VASPs and stablecoins. Available at: [https://www.fatf-gafi.org/](https://www.fatf-gafi.org/). Accessed on: Oct. 10, 2025.
 
-GIVETH. Giveth – Plataforma de doações em blockchain. Disponível em: <https://giveth.io/>. Acesso em: 10 out. 2025.
+GIVETH. Giveth – Blockchain-based donation platform. Available at: [https://giveth.io/](https://giveth.io/). Accessed on: Oct. 10, 2025.
 
-GITCOIN. Gitcoin – Plataforma de financiamento coletivo para projetos cripto. Disponível em: <https://gitcoin.co/>. Acesso em: 10 out. 2025.
+GITCOIN. Gitcoin – Crowdfunding platform for crypto projects. Available at: [https://gitcoin.co/](https://gitcoin.co/). Accessed on: Oct. 10, 2025.
 
-HOP PROTOCOL. Hop Exchange – Documentação técnica de interoperabilidade. Disponível em: <https://hop.exchange/>. Acesso em: 10 out. 2025.
+HOP PROTOCOL. Hop Exchange – Technical documentation on interoperability. Available at: [https://hop.exchange/](https://hop.exchange/). Accessed on: Oct. 10, 2025.
 
-THE GIVING BLOCK. Annual Report 2025 – Crypto philanthropy e adoção por ONGs. Disponível em: <https://thegivingblock.com/>. Acesso em: 10 out. 2025.
+THE GIVING BLOCK. Annual Report 2025 – Crypto philanthropy and NGO adoption. Available at: [https://thegivingblock.com/](https://thegivingblock.com/). Accessed on: Oct. 10, 2025.
 
-THE GIVING BLOCK. Lista de ONGs que aceitam doações em criptomoedas. Disponível em: <https://thegivingblock.com/>. Acesso em: 10 out. 2025.
+THE GIVING BLOCK. List of NGOs accepting cryptocurrency donations. Available at: [https://thegivingblock.com/](https://thegivingblock.com/). Accessed on: Oct. 10, 2025.
 
-TRANSFERO. BRZ – Stablecoin lastreada em BRL: uso e propósito. Disponível em: <https://www.transfero.com.br/>. Acesso em: 10 out. 2025.
+TRANSFERO. BRZ – BRL-backed stablecoin: use and purpose. Available at: [https://www.transfero.com.br/](https://www.transfero.com.br/). Accessed on: Oct. 10, 2025.
 
-WORLD BANK. Remittance Prices Worldwide – Custos médios de remessa e comparativo de canais. Disponível em: <https://remittanceprices.worldbank.org/>. Acesso em: 10 out. 2025.
+WORLD BANK. Remittance Prices Worldwide – Average remittance costs and channel comparison. Available at: [https://remittanceprices.worldbank.org/](https://remittanceprices.worldbank.org/). Accessed on: Oct. 10, 2025.
 
-BINANCE CHARITY. Plataforma de doações em criptomoedas. Disponível em: <https://www.binance.charity/>. Acesso em: 10 out. 2025.
+BINANCE CHARITY. Cryptocurrency donation platform. Available at: [https://www.binance.charity/](https://www.binance.charity/). Accessed on: Oct. 10, 2025.
+
 
