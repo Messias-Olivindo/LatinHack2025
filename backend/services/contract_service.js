@@ -1,9 +1,10 @@
-// Serviço para interação com smart contracts (mockado até o contrato estar pronto)
+// Serviço para interação com smart contracts
 
 const organizationsModel = require('../models/organizations.model');
 const donationsModel = require('../models/donations.model');
 const donorsModel = require('../models/donors.model');
 const currencyService = require('./currency');
+const { ApiPromise, WsProvider } = require('@polkadot/api');
 
 class ContractService {
   constructor() {
@@ -11,18 +12,21 @@ class ContractService {
     this.contractAddress = null;
   }
 
-  // Simula conexão com a blockchain
+  // Conecta com a blockchain Polkadot Paseo
   async connect() {
-    // Mockado - no futuro será substituído pela conexão real com Polkadot
-    console.log('Conectando à rede Polkadot Paseo...');
-    
-    setTimeout(() => {
+    const wsProvider = new WsProvider(process.env.PASEO_WS_ENDPOINT); // URL da rede
+    try {
+      this.api = await ApiPromise.create({ provider: wsProvider });
       this.isConnected = true;
-      this.contractAddress = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
-      console.log('Conectado ao contrato:', this.contractAddress);
-    }, 1000);
-
-    return true;
+      // O endereço do contrato deve ser configurado conforme o deployment real
+      this.contractAddress = process.env.CONTRACT_ADDRESS;
+      console.log('Conectado ao contrato:', this.contractAddress, 'na rede', process.env.PASEO_WS_ENDPOINT);
+      return true;
+    } catch (error) {
+      console.error('Erro ao conectar à rede Polkadot:', error);
+      this.isConnected = false;
+      return false;
+    }
   }
 
   // Simula registro de organização no contrato
