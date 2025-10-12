@@ -47,21 +47,23 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             setAccounts(allAccounts)
             setIsConnected(true)
 
-            // Try to restore last selected account from session
-            const savedAddress = sessionStorage.getItem("selectedAccount")
+            // Try to restore last selected account
+            const savedAddress = localStorage.getItem("selectedAccountAddress")
+            let accountToSelect = null
+
             if (savedAddress) {
-              const account = allAccounts.find((acc) => acc.address === savedAddress)
-              if (account) {
-                setSelectedAccount(account)
-              } else if (allAccounts.length > 0) {
-                // Saved account not found, select first one
-                setSelectedAccount(allAccounts[0])
-                sessionStorage.setItem("selectedAccount", allAccounts[0].address)
-              }
-            } else if (allAccounts.length > 0) {
-              // No saved account, select first one
-              setSelectedAccount(allAccounts[0])
-              sessionStorage.setItem("selectedAccount", allAccounts[0].address)
+              // Try to find saved account
+              accountToSelect = allAccounts.find((acc) => acc.address === savedAddress)
+            }
+
+            // If no saved account or not found, select first one
+            if (!accountToSelect && allAccounts.length > 0) {
+              accountToSelect = allAccounts[0]
+            }
+
+            if (accountToSelect) {
+              setSelectedAccount(accountToSelect)
+              localStorage.setItem("selectedAccountAddress", accountToSelect.address)
             }
           }
         }
@@ -90,7 +92,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           // If current selected account no longer exists, clear it
           if (selectedAccount && !injectedAccounts.find((acc) => acc.address === selectedAccount.address)) {
             setSelectedAccount(null)
-            sessionStorage.removeItem("selectedAccount")
+            localStorage.removeItem("selectedAccountAddress")
           }
 
           // If no accounts available, disconnect
@@ -98,7 +100,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             setIsConnected(false)
             setExtension(null)
             setSelectedAccount(null)
-            sessionStorage.removeItem("selectedAccount")
+            localStorage.removeItem("selectedAccountAddress")
           }
         })
       } catch (err) {
@@ -142,7 +144,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setIsConnected(true)
 
       // Try to restore saved account or select first one
-      const savedAddress = sessionStorage.getItem("selectedAccount")
+      const savedAddress = localStorage.getItem("selectedAccountAddress")
       let accountToSelect: InjectedAccountWithMeta | null = null
 
       if (savedAddress) {
@@ -153,7 +155,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
       if (accountToSelect) {
         setSelectedAccount(accountToSelect)
-        sessionStorage.setItem("selectedAccount", accountToSelect.address)
+        localStorage.setItem("selectedAccountAddress", accountToSelect.address)
       }
     } catch (err: any) {
       setError(err.message || "Erro ao conectar carteira")
@@ -172,12 +174,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setIsConnected(false)
     setExtension(null)
     setError(null)
-    sessionStorage.removeItem("selectedAccount")
+    localStorage.removeItem("selectedAccountAddress")
   }, [])
 
   const selectAccount = useCallback((account: InjectedAccountWithMeta) => {
     setSelectedAccount(account)
-    sessionStorage.setItem("selectedAccount", account.address)
+    localStorage.setItem("selectedAccountAddress", account.address)
   }, [])
 
   const signAndSend = useCallback(
