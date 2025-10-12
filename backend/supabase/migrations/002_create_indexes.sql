@@ -1,28 +1,21 @@
--- Indexes for organizations table
-CREATE INDEX IF NOT EXISTS idx_organizations_wallet_address ON organizations(wallet_address);
-CREATE INDEX IF NOT EXISTS idx_organizations_status ON organizations(status);
-CREATE INDEX IF NOT EXISTS idx_organizations_category ON organizations(category);
-CREATE INDEX IF NOT EXISTS idx_organizations_created_at ON organizations(created_at DESC);
+-- Organizations
+create index if not exists idx_organizations_wallet_address on public.organizations(wallet_address);
+create index if not exists idx_organizations_status on public.organizations(status);
+create index if not exists idx_organizations_category on public.organizations(category);
+create index if not exists idx_organizations_created_at on public.organizations(created_at desc);
 
--- Indexes for donors table
-CREATE INDEX IF NOT EXISTS idx_donors_wallet_address ON donors(wallet_address);
-CREATE INDEX IF NOT EXISTS idx_donors_created_at ON donors(created_at DESC);
+-- Donors
+create index if not exists idx_donors_wallet_address on public.donors(wallet_address);
+create index if not exists idx_donors_created_at on public.donors(created_at desc);
 
--- Indexes for donations table
-CREATE INDEX IF NOT EXISTS idx_donations_donor_id ON donations(donor_id);
-CREATE INDEX IF NOT EXISTS idx_donations_organization_id ON donations(organization_id);
-CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
-CREATE INDEX IF NOT EXISTS idx_donations_created_at ON donations(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_donations_currency ON donations(currency);
+-- Donations
+create index if not exists idx_donations_donor_id on public.donations(donor_id);
+create index if not exists idx_donations_organization_id on public.donations(organization_id);
+create index if not exists idx_donations_status on public.donations(status);
+create index if not exists idx_donations_created_at on public.donations(created_at desc);
+create index if not exists idx_donations_currency on public.donations(currency);
 
--- Composite index for common queries
-CREATE INDEX IF NOT EXISTS idx_donations_org_status_created ON donations(organization_id, status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_donations_donor_status_created ON donations(donor_id, status, created_at DESC);
-
--- Indexes for withdrawals table
-CREATE INDEX IF NOT EXISTS idx_withdrawals_organization_id ON withdrawals(organization_id);
-CREATE INDEX IF NOT EXISTS idx_withdrawals_status ON withdrawals(status);
-CREATE INDEX IF NOT EXISTS idx_withdrawals_created_at ON withdrawals(created_at DESC);
-
--- Composite index for common queries
-CREATE INDEX IF NOT EXISTS idx_withdrawals_org_status_created ON withdrawals(organization_id, status, created_at DESC);
+-- Withdrawals
+create index if not exists idx_withdrawals_organization_id on public.withdrawals(organization_id);
+create index if not exists idx_withdrawals_status on public.withdrawals(status);
+create index if not exists idx_withdrawals_created_at on public.withdrawals(created_at desc);

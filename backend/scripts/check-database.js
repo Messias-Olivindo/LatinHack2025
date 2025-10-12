@@ -44,7 +44,7 @@ async function checkConnection() {
   console.log('🔌 Verificando conexão com Supabase...\n');
 
   const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_KEY;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     console.log('❌ ERRO: Variáveis de ambiente não configuradas!');
@@ -53,7 +53,7 @@ async function checkConnection() {
     console.log('  SUPABASE_KEY=' + (supabaseKey ? '✅ OK' : '❌ FALTANDO'));
     console.log('\nExemplo de .env:');
     console.log('  SUPABASE_URL=https://seu-projeto.supabase.co');
-    console.log('  SUPABASE_KEY=sua_anon_key_aqui\n');
+    console.log('  SUPABASE_ANON_KEY=sua_anon_key_aqui\n');
     return false;
   }
 
