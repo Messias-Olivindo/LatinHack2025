@@ -284,7 +284,15 @@ The prototype reflects the DonateChain project’s core values of simplicity, se
 
 # 4. Conclusions and Future Work
 
-> Preencha aqui
+This work delivered a functional prototype of a donation platform that prioritizes transparency and auditability by combining a modern web stack (Next.js/TypeScript on the frontend and Node.js/Express on the backend) with smart contracts written in Ink! for the Substrate/Polkadot ecosystem. The system architecture was validated end‑to‑end using mocked data and a simulated contract service, enabling rapid iteration of user flows while the on‑chain integration matures.
+
+On the front end, development was carried out using V0 by Vercel, an artificial intelligence–based tool that automatically generates React components and complete layouts in Next.js, following best practices in design systems and accessibility. This approach enabled the rapid creation of consistent and responsive interfaces, reducing prototyping time and ensuring visual alignment between design and implementation. The generated code was later manually refined to integrate with the application’s services and enhance the overall user experience.
+
+On the backend, we implemented REST endpoints for organizations, donations, withdrawals, and currency conversion, accompanied by middleware for CORS, JSON parsing, request logging, and a health‑check. The contract service was intentionally mocked to emulate blockchain behavior (transaction hash, block number, gas cost, latency), which allowed the frontend to interact with realistic responses without depending on a live node. The currency service offers cached conversion between BRL and DOT using mocked rates, supporting accurate balance updates and aggregated statistics. This approach accelerated development and provided a stable base for UI/UX validation and stakeholder feedback.
+
+On the smart contracts side, the DonationPlatform contract encapsulates core business rules: organization registration, payable donations, capped donation history, queries (balance, data, history, listing), and controlled withdrawals by the organization itself. We added events (DonationReceived, Withdrawal, OrganizationRegistered) to support on‑chain transparency and off‑chain indexing, and enforced input validation and safe arithmetic to reduce common failure modes. Unit tests (ink::test) covered both positive scenarios and error handling (invalid names, zero donations, unregistered recipients, insufficient balance), contributing to correctness and maintainability.
+
+From an engineering standpoint, we established a reproducible build path for Ink! (Rust nightly, wasm32 target, cargo‑contract) within WSL on Windows. During compilation, we identified and resolved a missing component issue (rust‑src for the nightly toolchain), documenting the fix and reinforcing the importance of environment parity. Overall, the prototype demonstrates feasibility: the user experience, API contract, and on‑chain model are consistent, and the system is ready to replace mocked components with production‑grade integrations.
 
 # 5. References
 
