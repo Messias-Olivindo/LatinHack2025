@@ -47,16 +47,28 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             setAccounts(allAccounts)
             setIsConnected(true)
 
-            // Try to restore last selected account
+            // Try to restore last selected account (compat com chaves antigas)
             const savedAddress = localStorage.getItem("selectedAccountAddress")
-            let accountToSelect = null
+            const savedAccountJson = localStorage.getItem("selectedAccount")
+            let accountToSelect: InjectedAccountWithMeta | null = null
 
             if (savedAddress) {
-              // Try to find saved account
-              accountToSelect = allAccounts.find((acc) => acc.address === savedAddress)
+              accountToSelect = allAccounts.find((acc) => acc.address === savedAddress) || null
+            } else if (savedAccountJson) {
+              try {
+                const parsed = JSON.parse(savedAccountJson)
+                if (parsed?.address) {
+                  accountToSelect = allAccounts.find((acc) => acc.address === parsed.address) || null
+                  // migra para nova chave
+                  if (accountToSelect) {
+                    localStorage.setItem("selectedAccountAddress", accountToSelect.address)
+                    localStorage.removeItem("selectedAccount")
+                  }
+                }
+              } catch {}
             }
 
-            // If no saved account or not found, select first one
+            // Fallback: primeira conta
             if (!accountToSelect && allAccounts.length > 0) {
               accountToSelect = allAccounts[0]
             }
@@ -101,6 +113,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             setExtension(null)
             setSelectedAccount(null)
             localStorage.removeItem("selectedAccountAddress")
+            localStorage.removeItem("selectedAccount")
           }
         })
       } catch (err) {
@@ -145,11 +158,25 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
       // Try to restore saved account or select first one
       const savedAddress = localStorage.getItem("selectedAccountAddress")
+      const savedAccountJson = localStorage.getItem("selectedAccount")
       let accountToSelect: InjectedAccountWithMeta | null = null
 
       if (savedAddress) {
-        accountToSelect = allAccounts.find((acc) => acc.address === savedAddress) || allAccounts[0]
-      } else {
+        accountToSelect = allAccounts.find((acc) => acc.address === savedAddress) || null
+      } else if (savedAccountJson) {
+        try {
+          const parsed = JSON.parse(savedAccountJson)
+          if (parsed?.address) {
+            accountToSelect = allAccounts.find((acc) => acc.address === parsed.address) || null
+            if (accountToSelect) {
+              localStorage.setItem("selectedAccountAddress", accountToSelect.address)
+              localStorage.removeItem("selectedAccount")
+            }
+          }
+        } catch {}
+      }
+
+      if (!accountToSelect) {
         accountToSelect = allAccounts[0]
       }
 
