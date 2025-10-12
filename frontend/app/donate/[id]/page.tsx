@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
+import { donateWithExtension } from "@/lib/chain"
 import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
@@ -92,13 +93,26 @@ export default function DonatePage() {
     setStatus("processing")
 
     try {
-      // Register donation in backend
-      // Note: In a real implementation, you would:
-      // 1. Connect to Polkadot contract
-      // 2. Call donate() method with payable amount
-      // 3. Get transaction hash
-      // 4. Send hash to backend
+      // 1) Assinar e enviar donate no contrato via extensão
+      const endpoint = process.env.NEXT_PUBLIC_PASEO_WS_ENDPOINT || process.env.PASEO_WS_ENDPOINT || 'wss://rpc1.paseo.popnetwork.xyz'
+      const contractAddress = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || process.env.CONTRACT_ADDRESS as string
+      if (!contractAddress) throw new Error('CONTRACT_ADDRESS não configurado no frontend')
 
+      // Pegar signer da extensão
+      const { web3FromAddress } = await import('@polkadot/extension-dapp')
+      const injector = await web3FromAddress(selectedAccount.address)
+
+      const txHash = await donateWithExtension({
+        endpoint,
+        contractAddress,
+        fromAddress: selectedAccount.address,
+        toAddress: organization.wallet_address,
+        amountDot: currency === 'DOT' ? Number.parseFloat(amount) : Number.parseFloat(amount),
+        signer: injector.signer,
+        message: message || undefined,
+      })
+
+      // 2) Registrar no backend com o hash da transação
       const response = await donationsService.create({
         donor_wallet_address: selectedAccount.address,
         organization_wallet_address: organization.wallet_address,
@@ -106,6 +120,7 @@ export default function DonatePage() {
         currency: currency as "BRL" | "DOT",
         message: message || undefined,
         anonymous,
+        transaction_hash: txHash,
       })
 
       setTxHash(response.donation.transaction_hash)

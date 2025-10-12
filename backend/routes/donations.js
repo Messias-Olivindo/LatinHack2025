@@ -147,13 +147,19 @@ router.post('/', async (req, res) => {
       amountBrl = await currencyService.convertCurrency(amount, 'DOT', 'BRL');
     }
 
-    // Processar no contrato (mockado)
-    const contractResult = await contractService.processDonation(
-      donor_wallet_address,
-      organization_wallet_address,
-      currency === 'DOT' ? amount : amountDot,
-      'DOT'
-    );
+    // Se o frontend já assinou/enviou a transação on-chain, usamos o hash enviado
+    let contractResult;
+    if (req.body.transaction_hash) {
+      contractResult = { transactionHash: req.body.transaction_hash };
+    } else {
+      // Caso contrário, fallback: backend assina e envia (modo legado)
+      contractResult = await contractService.processDonation(
+        donor_wallet_address,
+        organization_wallet_address,
+        currency === 'DOT' ? amount : amountDot,
+        'DOT'
+      );
+    }
 
     // Criar registro da doação
     // Note: Database triggers will automatically update organization and donor balances

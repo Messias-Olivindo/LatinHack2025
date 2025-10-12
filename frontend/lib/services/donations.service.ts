@@ -23,6 +23,7 @@ export interface DonationCreateInput {
   currency?: 'BRL' | 'DOT'
   message?: string
   anonymous?: boolean
+  transaction_hash?: string
 }
 
 export interface DonationListParams {
