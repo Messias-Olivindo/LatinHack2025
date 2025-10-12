@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { StartDonateButton } from "@/components/start-donate-button"
+import { SiteHeader } from "@/components/site-header"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -43,27 +45,16 @@ export default function OrganizationsPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Globe className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-xl">DonateChain</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-6">
+      <SiteHeader
+        centerNav={
+          <>
             <Link href="/organizations" className="text-sm font-medium text-foreground">
               Organizações
             </Link>
-            <Link href="/auth/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Entrar
-            </Link>
-            <Button asChild size="sm">
-              <Link href="/auth/register?type=investor">Começar a Doar</Link>
-            </Button>
-          </nav>
-        </div>
-      </header>
+          </>
+        }
+        showStartDonate
+      />
 
       {/* Hero Section */}
       <section className="bg-muted/30 py-12 px-4">

@@ -12,18 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import {
-  Globe,
-  ArrowLeft,
-  Heart,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  MapPin,
-  TrendingUp,
-  Shield,
-  Zap,
-} from "lucide-react"
+import { Globe, ArrowLeft, Heart, CheckCircle2, AlertCircle, Loader2, MapPin, TrendingUp, Shield, Zap } from "lucide-react"
+import { SiteHeader } from "@/components/site-header"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
 import { donateWithExtension } from "@/lib/chain"
@@ -218,16 +208,7 @@ export default function DonatePage() {
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
       {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Globe className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-xl">DonateChain</span>
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="flex-1 py-8 px-4">
         <div className="container mx-auto max-w-5xl">
