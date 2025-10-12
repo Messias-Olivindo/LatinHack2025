@@ -288,4 +288,25 @@ The prototype reflects the DonateChain project’s core values of simplicity, se
 
 # 5. References
 
-> Preencha aqui
+CIRCLE. USDC stablecoin. CoinMarketCap. Disponível em: <https://coinmarketcap.com/currencies/usdc/>. Acesso em: 10 out. 2025.
+
+CONNEXT. Connext Network. Disponível em: <https://connext.network/>. Acesso em: 10 out. 2025.
+
+FATF. Financial Action Task Force – Orientações para VASPs e stablecoins. Disponível em: <https://www.fatf-gafi.org/>. Acesso em: 10 out. 2025.
+
+GIVETH. Giveth – Plataforma de doações em blockchain. Disponível em: <https://giveth.io/>. Acesso em: 10 out. 2025.
+
+GITCOIN. Gitcoin – Plataforma de financiamento coletivo para projetos cripto. Disponível em: <https://gitcoin.co/>. Acesso em: 10 out. 2025.
+
+HOP PROTOCOL. Hop Exchange – Documentação técnica de interoperabilidade. Disponível em: <https://hop.exchange/>. Acesso em: 10 out. 2025.
+
+THE GIVING BLOCK. Annual Report 2025 – Crypto philanthropy e adoção por ONGs. Disponível em: <https://thegivingblock.com/>. Acesso em: 10 out. 2025.
+
+THE GIVING BLOCK. Lista de ONGs que aceitam doações em criptomoedas. Disponível em: <https://thegivingblock.com/>. Acesso em: 10 out. 2025.
+
+TRANSFERO. BRZ – Stablecoin lastreada em BRL: uso e propósito. Disponível em: <https://www.transfero.com.br/>. Acesso em: 10 out. 2025.
+
+WORLD BANK. Remittance Prices Worldwide – Custos médios de remessa e comparativo de canais. Disponível em: <https://remittanceprices.worldbank.org/>. Acesso em: 10 out. 2025.
+
+BINANCE CHARITY. Plataforma de doações em criptomoedas. Disponível em: <https://www.binance.charity/>. Acesso em: 10 out. 2025.
+
