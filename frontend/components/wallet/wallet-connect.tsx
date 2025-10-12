@@ -15,7 +15,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Wallet, Check, AlertCircle, Loader2 } from "lucide-react"
 
 export function WalletConnect() {
-  const { accounts, selectedAccount, isConnected, isConnecting, error, connectWallet, disconnectWallet, selectAccount } =
+  const { accounts, selectedAccount, isConnected, isConnecting, isAutoConnecting, error, connectWallet, disconnectWallet, selectAccount } =
     useWallet()
   const [isOpen, setIsOpen] = useState(false)
 
@@ -80,6 +80,16 @@ export function WalletConnect() {
           </DialogContent>
         </Dialog>
       </>
+    )
+  }
+
+  // Show loading state during auto-connect
+  if (isAutoConnecting) {
+    return (
+      <Button disabled className="gap-2">
+        <Loader2 className="w-4 h-4 animate-spin" />
+        <span className="hidden sm:inline">Verificando...</span>
+      </Button>
     )
   }
 
