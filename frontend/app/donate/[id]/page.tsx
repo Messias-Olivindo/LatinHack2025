@@ -16,7 +16,7 @@ import { Globe, ArrowLeft, Heart, CheckCircle2, AlertCircle, Loader2, MapPin, Tr
 import { SiteHeader } from "@/components/site-header"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
-import { donateWithExtension } from "@/lib/chain"
+import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck } from "@/lib/chain"
 import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
@@ -83,26 +83,51 @@ export default function DonatePage() {
     setStatus("processing")
 
     try {
-      // 1) Assinar e enviar donate no contrato via extensão
-      const endpoint = process.env.NEXT_PUBLIC_PASEO_WS_ENDPOINT || process.env.PASEO_WS_ENDPOINT || 'wss://rpc1.paseo.popnetwork.xyz'
-      const contractAddress = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || process.env.CONTRACT_ADDRESS as string
-      if (!contractAddress) throw new Error('CONTRACT_ADDRESS não configurado no frontend')
+      // 1) Converte valor para DOT se necessário
+      let amountDot = Number.parseFloat(amount)
+      if (currency === "BRL") {
+        try {
+          const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
+          const res = await fetch(
+            `${baseUrl}/currency/convert?amount=${encodeURIComponent(amount)}&from=BRL&to=DOT`
+          )
+          if (!res.ok) throw new Error("Falha ao converter BRL para DOT")
+          const data = await res.json()
+          amountDot = data?.conversion?.to?.amount ?? amountDot
+        } catch (convErr) {
+          console.error("Erro na conversão BRL->DOT:", convErr)
+          throw new Error("Não foi possível converter BRL para DOT no momento")
+        }
+      }
 
-      // Pegar signer da extensão
-      const { web3FromAddress } = await import('@polkadot/extension-dapp')
-      const injector = await web3FromAddress(selectedAccount.address)
+      // 1.5) Checagem de saldo: amount + pequeno buffer para taxas e ED
+      try {
+        const { decimals } = await getTokenInfo()
+        const amountPlanck = toPlanck(amountDot, decimals)
+        const bufferPlanck = toPlanck(0.02, decimals) // ~0.02 token para taxas
+        const balanceOk = await ensureSufficientBalance({
+          address: selectedAccount.address,
+          amountPlanck,
+          extraBufferPlanck: bufferPlanck,
+        })
+        if (!balanceOk.ok) {
+          throw new Error(
+            `Saldo insuficiente para doar e pagar taxas: ${balanceOk.reason}. Adicione tokens de teste à sua carteira.`
+          )
+        }
+      } catch (balErr: any) {
+        throw balErr
+      }
 
+      // 2) Assinar e enviar donate no contrato via extensão (usando helper)
       const txHash = await donateWithExtension({
-        endpoint,
-        contractAddress,
         fromAddress: selectedAccount.address,
         toAddress: organization.wallet_address,
-        amountDot: currency === 'DOT' ? Number.parseFloat(amount) : Number.parseFloat(amount),
-        signer: injector.signer,
+        amountDot,
         message: message || undefined,
       })
 
-      // 2) Registrar no backend com o hash da transação
+      // 3) Registrar no backend com o hash da transação
       const response = await donationsService.create({
         donor_wallet_address: selectedAccount.address,
         organization_wallet_address: organization.wallet_address,

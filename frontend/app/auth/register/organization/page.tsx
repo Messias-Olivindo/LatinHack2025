@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Globe, ArrowLeft, Building2, CheckCircle2, Wallet } from "lucide-react"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService } from "@/lib/services/organizations.service"
-import { registerOrganizationWithExtension } from "@/lib/chain"
+import { registerOrganizationWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck } from "@/lib/chain"
 
 export default function OrganizationRegisterPage() {
   const router = useRouter()
@@ -107,6 +107,21 @@ export default function OrganizationRegisterPage() {
           return
         }
         walletAddress = formData.walletAddress.trim()
+      }
+
+      // Checar saldo mínimo para taxas quando for usar a carteira conectada (pois irá assinar)
+      if (formData.walletOption === "use_connected" && walletAddress) {
+        try {
+          const { decimals } = await getTokenInfo()
+          const zero = toPlanck(0, decimals)
+          const bufferPlanck = toPlanck(0.02, decimals)
+          const ok = await ensureSufficientBalance({ address: walletAddress, amountPlanck: zero, extraBufferPlanck: bufferPlanck })
+          if (!ok.ok) {
+            throw new Error(`Saldo insuficiente para pagar as taxas de registro: ${ok.reason}`)
+          }
+        } catch (balErr: any) {
+          throw balErr
+        }
       }
 
       // Assina e envia a transação no contrato pelo frontend (evita exigir seed no backend)
