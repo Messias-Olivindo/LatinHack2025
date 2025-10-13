@@ -143,56 +143,221 @@ The solution will be considered successful if it demonstrates the correct functi
 
 ### 2.1.4. Value Proposition Canvas
 
-> Preencha aqui a introdução
+ The Value Proposition Canvas below addresses two main segments of DonateChain: (1) NGOs — represented by the persona “Lucas Andrade” — and (2) International Donors (individuals). For each segment, we detail the Jobs, Pains, and Gains (Customer Profile) and map how the value proposition responds with Products & Services, Pain Relievers, and Gain Creators (Value Map).
 
 <div align="center">
 
-<sub>Figure 3 - Value Proposition Canvas</sub>
+<sub>Figure 3 - Value Proposition Canvas NGO Focus</sub>
 
-<img src="" width="100%">
+<img src="assets/Canvas 1_ NGO Segment.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
 
-**Customer Jobs:**<br>
+---
+<div align="center">
 
-> Preencha aqui
+<sub>Figure 4 - Value Proposition Canvas International Donor Focus</sub>
 
-**Pains:**<br>
+<img src="assets/Canvas 1_ NGO Segment.png" width="100%">
 
-> Preencha aqui
+<sup>Source: Material produced by the authors (2025)</sup>
 
-**Gains:**<br>
+</div>
 
-> Preencha aqui
+**Target Segments**
+- NGO (manager: persona “Lucas Andrade”)
+- Donor (international individual)
 
-**Products & Services:**<br>
+## Customer Profile — NGO
 
-> Preencha aqui
+**Customer Jobs:**  
+- Ensure predictable funding inflow for projects.  
+- Receive international donations with local liquidity (BRL/BRZ) and low friction.  
+- Provide transparent reporting to boards, auditors, and donors.  
+- Reduce operational costs (fees, exchange rates, intermediaries).  
+- Comply with governance and regulatory requirements (KYC/AML).  
+- Integrate donations into financial/ERP systems and impact reports.  
 
-**Pain Relievers:**<br>
+**Pains:**  
+- High fees and delays in international donation transfers.  
+- Lack of traceability and difficulty proving how funds are used.  
+- Banking bureaucracy and currency exchange barriers.  
+- Donor distrust due to low transparency.  
+- Limited technical knowledge of crypto and wallets among staff.  
+- Complex integration with internal processes (accounting/reports).  
 
-> Preencha aqui
+**Gains:**  
+- Fast receipt in local stablecoin (e.g., BRZ) with lower cost.  
+- Public on-chain audit and automatic receipts.  
+- Increased credibility and fundraising potential with global donors.  
+- Impact dashboard and transaction history for accountability.  
+- Simple integration with internal workflows (exports, APIs).  
+- Reduced exchange rate risk and predictable cash flow.  
 
-**Gain Creators:**<br>
+## Value Map — NGO
 
-> Preencha aqui
+**Products & Services:**  
+- DonateChain web platform for NGO registration, listing, and receiving donations.  
+- Donation smart contract (record, balance, history, withdrawal).  
+- Integration with stablecoins (USDC/USDT) and local stablecoin (BRZ).  
+- Impact dashboard and exportable reports.  
+- Basic compliance module (registration, verification, audit trails).  
+- Documentation/user guide and support.  
+
+**Pain Relievers:**  
+- Eliminates intermediaries and reduces fees/delays with on-chain donations.  
+- Immutable public record of donations and withdrawals (auditable proof).  
+- Direct conversion to local stablecoin, avoiding exchange bureaucracy.  
+- Simplified flows and guided UX for non-technical teams.  
+- APIs/exports for accounting and reporting.  
+
+**Gain Creators:**  
+- Transparency that strengthens reputation and donor trust.  
+- Global fundraising in donors’ preferred currencies.  
+- Metrics and dashboards showing near real-time impact.  
+- Automatic notifications and donation receipts.  
+- Foundation for local partnerships (e.g., PIX via on/off-ramps).  
+
+## Customer Profile — Donor
+
+**Customer Jobs:**  
+- Donate safely and quickly to trustworthy causes.  
+- Choose preferred currency/network and track fund usage.  
+- Obtain receipts and history for personal or tax benefits.  
+- Minimize fees and friction in international transfers.  
+
+**Pains:**  
+- Lack of transparency about donation destination and usage.  
+- High fees and long processing times in traditional systems.  
+- Doubts about legitimacy and compliance of institutions.  
+- Complex crypto experience (wrong address, networks, fees).  
+
+**Gains:**  
+- Donate in a few clicks using existing wallets (MetaMask/Trust).  
+- Receipt with on-chain hash and audit trail.  
+- Lower fees and faster transactions.  
+- Curated NGO information (impact, metrics, history).  
+
+## Value Map — Donor
+
+**Products & Services:**  
+- NGO catalog with detailed pages and metrics.  
+- Donation checkout supporting USDC/USDT and popular networks.  
+- Wallet connect and/or guided wallet creation.  
+- Accessible on-chain history and receipts.  
+
+**Pain Relievers:**  
+- Full transparency (hash, contract balance, withdrawals).  
+- UI that prevents common errors (network, address, amount).  
+- Verified NGO legitimacy/compliance information.  
+- Clear calculation of fees and net amounts received by the NGO.  
+
+**Gain Creators:**  
+- Cause/country-based and donor preference recommendations.  
+- Post-donation recognition and impact updates.  
+- Exportable receipts and integration with personal tools.  
+
 
 
 ### 2.1.5 Business Model Canvas
 
-> Preencha aqui a introdução
+ This Business Model Canvas describes DonateChain’s business model as an **on-chain donation platform** connecting **global donors** to **NGOs** (initially focused on **Brazil/LatAm**), offering **transparency**, **lower costs**, and **local liquidity** through **stablecoins**.
 
 <div align="center">
 
-<sub>Figure 4 - Business Model Canvas</sub>
+<sub>Figure 5 - Business Model Canvas</sub>
 
-<img src="" width="100%">
+<img src="assets/business-model-canvas.png" width="100%">
 
 <sup>Source: Material produced by the authors (2025)</sup>
 
 </div>
+
+---
+
+## Key Partners
+- Stablecoin issuers and providers: **USDC, USDT, BRZ (Transfero)**.  
+- On/Off-ramps and exchanges: **integrations with PIX/BRL and local liquidity**.  
+- Web3 infrastructure providers: **bridges (Hop, Connext), RPCs, indexers**.  
+- Wallets: **MetaMask, Trust Wallet (via WalletConnect)**.  
+- NGOs and impact networks: **curation, validation, and go-to-market**.  
+- Compliance and legal: **consulting for KYC/AML and regulatory requirements**.  
+- Cloud/DevOps: **hosting, observability, and security**.  
+
+---
+
+## Key Activities
+- **Development and maintenance** of the platform (frontend Next.js/TypeScript, backend Node/Express).  
+- **Smart contract evolution and auditing** (Ink!/Substrate).  
+- **Integrations** with wallets, bridges, stablecoins, and on/off-ramps.  
+- **Curation, onboarding, and verification** of NGOs (compliance/legitimacy).  
+- **Support and operations** for NGOs and donors.  
+- **Risk, security, and compliance monitoring**.  
+- **Partnerships, marketing, and community management**.  
+
+---
+
+## Key Resources
+- **Technical team** (web, blockchain, security, compliance).  
+- **Source code**: frontend (Next.js), backend (Express), smart contracts (Ink!).  
+- **Cloud infrastructure**, monitoring, and CI/CD.  
+- **Liquidity partnerships** and crypto providers.  
+- **Brand, reputation, and base of NGOs/donors**.  
+- **Documentation and onboarding/compliance playbooks**.  
+
+---
+
+## Value Propositions
+- **Full transparency**: donations are recorded on-chain and auditable by anyone.  
+- **Lower cost and faster international transfers**.  
+- **Local liquidity**: receiving funds in BRL-pegged stablecoins (e.g., BRZ).  
+- **Impact dashboard**, history, and receipts with on-chain hash verification.  
+- **Simplified UX** for NGOs and donors (wallet connect, guided flows).  
+- **Foundation for local partnerships (PIX)** and regional LatAm expansion.  
+
+---
+
+## Customer Relationships
+- **Assisted onboarding support** for NGOs (documentation + human support).  
+- **Self-service** for donors with contextual help.  
+- **Active community** and continuous communication (impact updates, newsletter).  
+- **SLA and support channels** (email, chat) according to plan.  
+
+---
+
+## Channels
+- **Web platform** (app.donatechain).  
+- **Wallet integrations** (WalletConnect).  
+- **Partnerships** with NGOs, impact hubs, and local exchanges.  
+- **Digital marketing**: SEO, educational content, and Web3/Impact events.  
+- **APIs/exports** for NGO accounting integrations.  
+
+---
+
+## Customer Segments
+- **NGOs in Brazil/LatAm** receiving international donations.  
+- **Global crypto donors** who value transparency and efficiency.  
+- **Institutional partners** (philanthropic funds, ESG companies) — expansion target.  
+
+---
+
+## Cost Structure
+- **R&D and personnel** (engineering, product, design, compliance).  
+- **Infrastructure** (cloud, RPCs, monitoring, security).  
+- **Smart contract audits** and legal/insurance consulting.  
+- **Marketing, partnerships, and support**.  
+- **Integration costs** with liquidity and on/off-ramp providers.  
+
+---
+
+## Revenue Streams
+- **Service fee per transaction** (small percentage + cap).  
+- **Subscription plans for NGOs** (tiers with advanced features: reports, SLA, integrations).  
+- **Withdrawal/settlement fees** for conversions and local liquidity (when applicable).  
+- **B2B/white-label partnerships** for institutions and campaigns.  
+- **Grants and sponsorships** from the Web3/Impact ecosystem (initial phase).  
 
 ## 2.2. Personas
 
@@ -200,7 +365,7 @@ The creation of the persona aims to clearly represent the target audience profil
 
 <div align="center">
 
-<sub>Figure 5 - Persona 1</sub>
+<sub>Figure 6 - Persona 1</sub>
 
 <img src="assets/persona-lucas.png" width="100%">
 
@@ -220,7 +385,7 @@ For the interface development, we used V0 by Vercel, a tool that enables the aut
 
 <div align="center">
 
-<sub>Figure 6 - Home and Login</sub>
+<sub>Figure 7 - Home and Login</sub>
 
 <img src="assets/tela-1.png" width="100%">
 
@@ -234,7 +399,7 @@ In the following screens, the user enters basic information (name, email, and pa
 
 <div align="center">
 
-<sub>Figure 7 - User Dashboard</sub>
+<sub>Figure 8 - User Dashboard</sub>
 
 <img src="assets/tela-2.png" width="100%">
 
@@ -246,7 +411,7 @@ After logging in, the donor accesses the main dashboard, where they can view the
 
 <div align="center">
 
-<sub>Figure 8 - Information Organization</sub>
+<sub>Figure 9 - Information Organization</sub>
 
 <img src="assets/tela-3.png" width="100%">
 
@@ -258,7 +423,7 @@ Each organization has a dedicated page displaying information about its mission,
 
 <div align="center">
 
-<sub>Figure 9 - Transaction</sub>
+<sub>Figure 10 - Transaction</sub>
 
 <img src="assets/tela-4.png" width="100%">
 
@@ -270,7 +435,7 @@ On the donation screen, the donor selects the stablecoin and amount to send. The
 
 <div align="center">
 
-<sub>Figure 10 - Transaction Confirmation</sub>
+<sub>Figure 11 - Transaction Confirmation</sub>
 
 <img src="assets/tela-5.png" width="100%">
 
