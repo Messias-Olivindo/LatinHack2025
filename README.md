@@ -15,7 +15,6 @@ This repository includes the **API** and **blockchain connection setup**.
 - [Configuration](#configuration)
 - [How to Run (Backend)](#how-to-run-backend)
 - [Quick Test](#quick-test)
-- [Source Code Example](#source-code-example)
 
 ---
 
@@ -36,7 +35,7 @@ It allows organization registration, approval, donations through **Polkadot wall
 
 - **Frontend:** https://latin-hack2025-tptz.vercel.app/  
 - **Backend:** https://latinhack2025-production.up.railway.app/  
-- **Contract ABI:** `ABI/smart_contracts.json`  
+- **Contract ABI:** [ABI/smart_contracts.json](ABI/smart_contracts.json)  
 - **Smart Contract Address (Pop Network Testnet):**  
   `14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ`
 
@@ -75,6 +74,7 @@ Example (`backend/.env`):
 
 2. Fill in the variables:
 
+```
     SUPABASE_URL=
     SUPABASE_ANON_KEY=
     SUPABASE_SERVICE_ROLE_KEY=
@@ -84,6 +84,7 @@ Example (`backend/.env`):
     PASEO_WS_ENDPOINT=
     CONTRACT_ADDRESS=
     CONTRACT_ABI_PATH=
+```
 
 ---
 
