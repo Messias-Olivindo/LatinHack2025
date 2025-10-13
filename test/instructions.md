@@ -1,49 +1,49 @@
-# Como testar a aplicação **DonateChain**🌎🟢 
+# How to Test the **DonateChain** Application 🌎🟢
 
-Este documento tem como objetivo explicar **como testar o contrato inteligente desenvolvido em Rust com o framework ink!**.  
-Há duas formas principais de interagir com o contrato:
+This document aims to explain **how to test the smart contract developed in Rust using the ink! framework**.  
+There are two main ways to interact with the contract:
 
-1. Usando a interface web oficial **Substrate Contracts UI**.  
-2. Usando a interface personalizada gerada na versão V0 do projeto.
-
----
-
-## 🧪 Testando com a Substrate Contracts UI
-
-O contrato **DonateChain** foi implantado utilizando **ink! v5** na **rede Pop Network Testnet**, que é uma **parachain dedicada ao deploy e teste de contratos inteligentes ink!**.  
-> 💡 A Pop Network é parte do ecossistema da **Polkadot Paseo Testnet**, sendo **equivalente ao deploy na rede Paseo**, mas otimizada para testes de smart contracts ink!.
+1. Using the official web interface **Substrate Contracts UI**.  
+2. Using the custom interface generated in the project’s **V0 version**.
 
 ---
 
-### 1. Obtenha tokens da testnet Pop
+## 🧪 Testing with Substrate Contracts UI
 
-Para interagir com o contrato, você precisará de **tokens da rede Pop**.  
-Siga as etapas abaixo:
+The **DonateChain** contract was deployed using **ink! v5** on the **Pop Network Testnet**, which is a **parachain dedicated to deploying and testing ink! smart contracts**.  
+> 💡 The Pop Network is part of the **Polkadot Paseo Testnet** ecosystem — it is **equivalent to a deployment on the Paseo network**, but optimized for testing ink! smart contracts.
 
-a. **Adquira tokens PAS** no faucet oficial da Paseo Testnet:  
+---
+
+### 1. Obtain Pop Testnet Tokens
+
+To interact with the contract, you will need **Pop network tokens**.  
+Follow the steps below:
+
+a. **Get PAS tokens** from the official Paseo Testnet faucet:  
 👉 [https://faucet.polkadot.io/](https://faucet.polkadot.io/)  
 <img src="assets/paseoFaucet.png" width="400">
 
-b. **Converta seus tokens PAS em tokens POP** usando o site:  
+b. **Convert your PAS tokens into POP tokens** using the following website:  
 👉 [https://onpop.io/network/onboard/](https://onpop.io/network/onboard/)  
 <img src="assets/popOnboarding.png" width="400">
 
 ---
 
-### 2. Acesse a interface Substrate Contracts UI
+### 2. Access the Substrate Contracts UI
 
-Entre em: 👉 [https://ui.use.ink/](https://ui.use.ink/)  
+Go to: 👉 [https://ui.use.ink/](https://ui.use.ink/)  
 <img src="assets/ui1.png" width="600">
 
 ---
 
-### 3. Configure o ambiente de teste
+### 3. Configure the Testing Environment
 
-Selecione:
-- **Versão:** `ink! v5`
-- **Rede:** `Pop Network Testnet`
+Select:
+- **Version:** `ink! v5`
+- **Network:** `Pop Network Testnet`
 
-> 🔗 A Pop Network é a parachain específica para smart contracts ink! dentro da **Polkadot Paseo Testnet**.
+> 🔗 The Pop Network is the dedicated parachain for ink! smart contracts within the **Polkadot Paseo Testnet**.
 
 <div align="center">
 <img src="assets/inkVersion.png" width="400">
@@ -52,9 +52,9 @@ Selecione:
 
 ---
 
-### 4. Adicione o contrato implantado
+### 4. Add the Deployed Contract
 
-Clique em **Add new contract** → escolha a opção **Use On-Chain Contract Address**.
+Click **Add new contract** → choose the option **Use On-Chain Contract Address**.
 
 <div align="center">
 <img src="assets/addContract.png" width="400">
@@ -63,9 +63,9 @@ Clique em **Add new contract** → escolha a opção **Use On-Chain Contract Add
 
 ---
 
-### 5. Insira o endereço do contrato
+### 5. Enter the Contract Address
 
-Cole o seguinte **endereço (hash) do contrato implantado**:
+Paste the following **on-chain contract address (hash)**:
 
 ```
 14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ
@@ -76,42 +76,41 @@ Cole o seguinte **endereço (hash) do contrato implantado**:
 
 ---
 
-### 6. Interaja com o contrato
+### 6. Interact with the Contract
 
-Após adicionar o contrato, você poderá **executar suas funções, enviar transações e visualizar resultados diretamente na interface**.
+After adding the contract, you can **execute its functions, send transactions, and view the results directly through the interface**.
 
 <img src="assets/interactContract.png" width="600">
 
 ---
 
-## 🌐 Testando com o frontend da aplicação
+## 🌐 Testing with the Application Frontend
 
-Além da interação direta com o contrato inteligente, também foi desenvolvida uma **aplicação web** para demonstrar o funcionamento completo da plataforma **DonateChain**.  
-Essa interface foi criada com **V0** para o frontend e está **deployada na Vercel**, enquanto o **backend**, desenvolvido em **Node.js**, faz a ponte entre o site e o **contrato inteligente implantado na blockchain**.
+In addition to direct interaction with the smart contract, a **web application** was also developed to demonstrate the complete functionality of the **DonateChain** platform.  
+This interface was built using **V0** for the frontend and **deployed on Vercel**, while the **backend**, built in **Node.js**, acts as a bridge between the site and the **smart contract deployed on the blockchain**.
 
-👉 Acesse a aplicação pelo link: **https://latin-hack2025-tptz.vercel.app/**
-
----
-
-### 🚀 Fluxo de uso da plataforma
-
-A partir da aplicação web, é possível testar todas as etapas da solução, simulando tanto a experiência dos **investidores** quanto das **organizações**.
-
-#### 👤 Como investidor:
-- Cadastrar-se na plataforma.  
-- Visualizar as **organizações disponíveis** e seus respectivos projetos.  
-- **Realizar doações** para projetos em diferentes regiões do mundo, interagindo diretamente com o contrato inteligente.
-
-#### 🏢 Como organização:
-- Cadastrar um **novo projeto**, que será automaticamente **registrado na blockchain**.  
-- Consultar o **histórico de transações recebidas**.  
-- Gerenciar o status dos projetos e acompanhar as contribuições realizadas.
+👉 Access the application here: **https://latin-hack2025-tptz.vercel.app/**
 
 ---
 
-Essa abordagem integrada entre **frontend, backend e blockchain** representa a **visão completa da DonateChain** — uma plataforma descentralizada que conecta doadores e organizações de forma transparente e rastreável.
+### 🚀 Platform Usage Flow
+
+Through the web application, you can test every stage of the solution, simulating both the **investor** and **organization** experiences.
+
+#### 👤 As an Investor:
+- Register on the platform.  
+- View **available organizations** and their respective projects.  
+- **Donate** to projects from different regions of the world, interacting directly with the smart contract.
+
+#### 🏢 As an Organization:
+- Register a **new project**, which will automatically be **stored on the blockchain**.  
+- Check the **history of received transactions**.  
+- Manage project statuses and track received contributions.
+
+---
+
+This integrated approach between **frontend, backend, and blockchain** represents the **full vision of DonateChain** — a decentralized platform that connects donors and organizations in a transparent and traceable way.
 
 <div align="center">
 <img src="assets/donateChain.png" width="600">
 </div>
-
