@@ -59,6 +59,14 @@ Example (`backend/.env`):
 
 ---
 
+## 🧪 Full Testing Documentation
+
+Check out the complete test flow, from frontend interaction to smart contract verification, in:  
+🔗 [test/README.md](test/README.md)
+
+
+---
+
 ## ⚙️ Prerequisites
 
 - Node.js 18+ and npm or pnpm  
