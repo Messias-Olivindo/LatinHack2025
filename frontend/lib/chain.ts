@@ -1,6 +1,6 @@
 import { ApiPromise, WsProvider } from '@polkadot/api'
 import { ContractPromise } from '@polkadot/api-contract'
-import abi from '../../smart_contracts/target/ink/smart_contracts.json'
+import abi from '../contracts/ABI/smart_contracts.json'
 
 let api: ApiPromise | null = null
 let contract: ContractPromise | null = null
