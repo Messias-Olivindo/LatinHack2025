@@ -63,7 +63,9 @@ router.post('/', async (req, res) => {
       website,
       email,
       phone,
-      logo_url
+      logo_url,
+      transaction_hash,
+      skip_contract
     } = req.body;
 
     // Validações básicas
@@ -79,8 +81,15 @@ router.post('/', async (req, res) => {
       return res.status(409).json({ error: 'Wallet address já cadastrado' });
     }
 
-    // Registrar no contrato (mockado)
-    const contractResult = await contractService.registerOrganization(wallet_address, name);
+    // Registrar no contrato (real) quando aplicável
+    let contractResult = null;
+    if (transaction_hash) {
+      // Frontend já assinou e enviou a tx; apenas registra no banco
+      contractResult = { success: true, transactionHash: transaction_hash };
+    } else if (!skip_contract) {
+      // Fluxo antigo: backend assina e envia a transação
+      contractResult = await contractService.registerOrganization(wallet_address, name);
+    }
 
     // Criar organização no banco de dados
     const newOrganization = await organizationsModel.create({

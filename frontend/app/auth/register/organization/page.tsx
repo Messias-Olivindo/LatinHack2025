@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Globe, ArrowLeft, Building2, CheckCircle2, Wallet } from "lucide-react"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService } from "@/lib/services/organizations.service"
+import { registerOrganizationWithExtension } from "@/lib/chain"
 
 export default function OrganizationRegisterPage() {
   const router = useRouter()
@@ -36,7 +37,7 @@ export default function OrganizationRegisterPage() {
     localCurrency: "",
     website: "",
     phone: "",
-    walletOption: "create", // 'create' or 'connect'
+    walletOption: "use_connected", // 'use_connected' or 'manual'
     walletAddress: "",
   })
 
@@ -87,28 +88,37 @@ export default function OrganizationRegisterPage() {
     try {
       let walletAddress = ""
 
-      // Get wallet address
-      if (formData.walletOption === "connect") {
+      // Obter endereço da carteira conforme opção
+      if (formData.walletOption === "use_connected") {
         if (!isConnected || !selectedAccount) {
           await connectWallet()
         }
         if (!selectedAccount) {
-          setError("Por favor, conecte sua carteira")
+          setError("Por favor, conecte sua carteira Polkadot para continuar")
           setLoading(false)
           return
         }
         walletAddress = selectedAccount.address
       } else {
-        // For "create" option, use connected wallet or ask to connect
-        if (!isConnected || !selectedAccount) {
-          setError("Por favor, conecte sua carteira primeiro")
+        // manual: usuário informa um endereço SS58
+        if (!formData.walletAddress || formData.walletAddress.trim().length < 8) {
+          setError("Informe um endereço de carteira SS58 válido")
           setLoading(false)
           return
         }
-        walletAddress = selectedAccount.address
+        walletAddress = formData.walletAddress.trim()
       }
 
-      // Call backend API
+      // Assina e envia a transação no contrato pelo frontend (evita exigir seed no backend)
+      let txHash: string | undefined
+      try {
+        txHash = await registerOrganizationWithExtension(walletAddress, formData.organizationName)
+      } catch (chainErr: any) {
+        // Se falhar a tx on-chain, ainda permitimos cadastro no banco com skip (opcional)
+        console.error("Falha ao registrar no contrato:", chainErr)
+      }
+
+      // Chama backend, incluindo transaction_hash se disponível
       const response = await organizationsService.create({
         wallet_address: walletAddress,
         name: formData.organizationName,
@@ -117,7 +127,8 @@ export default function OrganizationRegisterPage() {
         phone: formData.phone,
         category: formData.category || "outros",
         website: formData.website,
-      })
+        ...(txHash ? { transaction_hash: txHash } : { skip_contract: true }),
+      } as any)
 
       setSuccess(true)
 
@@ -190,12 +201,12 @@ export default function OrganizationRegisterPage() {
             <CardTitle>
               {step === 1 && "Informações básicas"}
               {step === 2 && "Sobre a organização"}
-              {step === 3 && "Configuração da carteira"}
+              {step === 3 && "Configuração da carteira Polkadot"}
             </CardTitle>
             <CardDescription>
               {step === 1 && "Crie sua conta para começar a receber doações"}
               {step === 2 && "Conte-nos mais sobre sua organização"}
-              {step === 3 && "Configure sua carteira digital para receber doações"}
+              {step === 3 && "Configure sua carteira Polkadot para receber doações"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -388,73 +399,68 @@ export default function OrganizationRegisterPage() {
             {step === 3 && (
               <form onSubmit={handleFinalSubmit} className="space-y-6">
                 <div className="space-y-4">
-                  <Label>Configuração da Carteira Digital</Label>
+                  <Label>Configuração da Carteira Polkadot</Label>
 
                   <div className="grid gap-4">
                     <div
                       className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                        formData.walletOption === "create"
+                        formData.walletOption === "use_connected"
                           ? "border-primary bg-primary/5"
                           : "border-border hover:border-primary/50"
                       }`}
-                      onClick={() => handleInputChange("walletOption", "create")}
+                      onClick={() => handleInputChange("walletOption", "use_connected")}
                     >
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-1">
                           <Wallet className="w-5 h-5 text-primary" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold mb-1">Criar nova carteira</h3>
-                          <p className="text-sm text-muted-foreground">
-                            Criaremos automaticamente uma carteira segura para você. Recomendado para iniciantes.
-                          </p>
+                          <h3 className="font-semibold mb-1">Usar carteira conectada (recomendado)</h3>
+                          <p className="text-sm text-muted-foreground">Utilize a conta atualmente conectada na extensão Polkadot.</p>
                         </div>
                       </div>
                     </div>
 
                     <div
                       className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                        formData.walletOption === "connect"
+                        formData.walletOption === "manual"
                           ? "border-primary bg-primary/5"
                           : "border-border hover:border-primary/50"
                       }`}
-                      onClick={() => handleInputChange("walletOption", "connect")}
+                      onClick={() => handleInputChange("walletOption", "manual")}
                     >
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1">
                           <Globe className="w-5 h-5 text-accent" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold mb-1">Conectar carteira existente</h3>
-                          <p className="text-sm text-muted-foreground">
-                            Use uma carteira que você já possui (MetaMask, Trust Wallet, etc.)
-                          </p>
+                          <h3 className="font-semibold mb-1">Informar outro endereço (SS58)</h3>
+                          <p className="text-sm text-muted-foreground">Cole manualmente o endereço da sua carteira Polkadot (formato SS58).</p>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {formData.walletOption === "connect" && (
+                  {formData.walletOption === "manual" && (
                     <div className="space-y-2 mt-4">
                       <Label htmlFor="walletAddress">
                         Endereço da Carteira <span className="text-destructive">*</span>
                       </Label>
                       <Input
                         id="walletAddress"
-                        placeholder="0x..."
+                        placeholder="Endereço SS58 (ex.: 15... ou 5...)"
                         value={formData.walletAddress}
                         onChange={(e) => handleInputChange("walletAddress", e.target.value)}
-                        required={formData.walletOption === "connect"}
+                        required={formData.walletOption === "manual"}
                       />
-                      <p className="text-xs text-muted-foreground">Cole o endereço da sua carteira Ethereum/Polygon</p>
+                      <p className="text-xs text-muted-foreground">O endereço deve ser um SS58 válido da rede Polkadot/Paseo.</p>
                     </div>
                   )}
                 </div>
 
                 <Alert>
                   <AlertDescription className="text-sm">
-                    <strong>Importante:</strong> Sua carteira será usada para receber doações em stablecoins. Mantenha
-                    suas credenciais seguras.
+                    <strong>Importante:</strong> Sua carteira Polkadot será usada para receber doações on-chain. Mantenha suas credenciais seguras.
                   </AlertDescription>
                 </Alert>
 

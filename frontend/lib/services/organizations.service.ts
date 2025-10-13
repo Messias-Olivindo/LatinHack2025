@@ -28,6 +28,8 @@ export interface OrganizationCreateInput {
   email: string
   phone?: string
   logo_url?: string
+  transaction_hash?: string
+  skip_contract?: boolean
 }
 
 export interface OrganizationUpdateInput {

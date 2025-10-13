@@ -124,9 +124,12 @@ class ContractService {
     const signer = keyring.createFromUri(seed);
 
     if (walletAddress && typeof walletAddress === 'string') {
-      // Opcional: alerta se a wallet passada não bate com a do assinante configurado
+      // Para este contrato, apenas a própria conta pode se registrar (caller == organização)
       if (walletAddress !== signer.address) {
-        console.warn('Aviso: walletAddress fornecido difere do endereço do assinante configurado. Usando a conta do backend para assinar.');
+        throw new Error(
+          'Para registrar a organização on-chain, a transação deve ser assinada pela própria conta da organização. ' +
+          'Use a assinatura no frontend com a conta correta (extensão Polkadot) ou envie transaction_hash no corpo.'
+        );
       }
     }
 
@@ -134,7 +137,12 @@ class ContractService {
     console.log(`Assinante: ${signer.address}`);
 
     // 1) Simula para obter o gas necessário
-    const { gasRequired, storageDeposit, result /*, output */ } = await this.contract.query.register_organization(
+    const registerQuery = this.contract.query.registerOrganization || this.contract.query.register_organization;
+    if (typeof registerQuery !== 'function') {
+      throw new Error('Método registerOrganization não encontrado no contrato (verifique ABI)');
+    }
+
+    const { gasRequired, storageDeposit, result /*, output */ } = await registerQuery(
       signer.address,
       { value: 0, gasLimit: -1 },
       name
@@ -151,10 +159,11 @@ class ContractService {
 
     return await new Promise(async (resolve, reject) => {
       try {
-        const tx = this.contract.tx.register_organization(
-          { value: 0, gasLimit, storageDepositLimit },
-          name
-        );
+        const registerTx = this.contract.tx.registerOrganization || this.contract.tx.register_organization;
+        if (typeof registerTx !== 'function') {
+          throw new Error('Método tx.registerOrganization não encontrado no contrato (verifique ABI)');
+        }
+        const tx = registerTx({ value: 0, gasLimit, storageDepositLimit }, name);
 
         const unsub = await tx.signAndSend(signer, async (statusData) => {
           const { status, dispatchError, events } = statusData;
@@ -376,11 +385,11 @@ class ContractService {
     const keyring = new Keyring({ type: 'sr25519' });
     const signer = keyring.createFromUri(seed);
 
-    const { result, output } = await this.contract.query.get_balance(
-      signer.address,
-      { value: 0, gasLimit: -1 },
-      organizationAddress
-    );
+    const getBalanceQuery = this.contract.query.getBalance || this.contract.query.get_balance;
+    if (typeof getBalanceQuery !== 'function') {
+      throw new Error('Método getBalance não encontrado no contrato (verifique ABI)');
+    }
+    const { result, output } = await getBalanceQuery(signer.address, { value: 0, gasLimit: -1 }, organizationAddress);
     this.ensureOkResult(result, 'Query get_balance');
 
     // output é Result<Balance, _> conforme ABI; extraímos número
@@ -413,11 +422,11 @@ class ContractService {
     const keyring = new Keyring({ type: 'sr25519' });
     const signer = keyring.createFromUri(seed);
 
-    const { result, output } = await this.contract.query.is_organization_registered(
-      signer.address,
-      { value: 0, gasLimit: -1 },
-      organizationAddress
-    );
+    const isRegisteredQuery = this.contract.query.isOrganizationRegistered || this.contract.query.is_organization_registered;
+    if (typeof isRegisteredQuery !== 'function') {
+      throw new Error('Método isOrganizationRegistered não encontrado no contrato (verifique ABI)');
+    }
+    const { result, output } = await isRegisteredQuery(signer.address, { value: 0, gasLimit: -1 }, organizationAddress);
     this.ensureOkResult(result, 'Query is_organization_registered');
 
     const out = output?.toJSON?.();
@@ -440,10 +449,11 @@ class ContractService {
     const signer = keyring.createFromUri(seed);
 
     // Preferimos listar aprovadas
-    const { result, output } = await this.contract.query.list_approved_organizations(
-      signer.address,
-      { value: 0, gasLimit: -1 }
-    );
+    const listApprovedQuery = this.contract.query.listApprovedOrganizations || this.contract.query.list_approved_organizations;
+    if (typeof listApprovedQuery !== 'function') {
+      throw new Error('Método listApprovedOrganizations não encontrado no contrato (verifique ABI)');
+    }
+    const { result, output } = await listApprovedQuery(signer.address, { value: 0, gasLimit: -1 });
     this.ensureOkResult(result, 'Query list_approved_organizations');
 
     const out = output?.toHuman?.();
@@ -477,7 +487,11 @@ class ContractService {
     const keyring = new Keyring({ type: 'sr25519' });
     const signer = keyring.createFromUri(seed);
 
-    const { result, output } = await this.contract.query.get_donation_history(
+    const getDonationHistoryQuery = this.contract.query.getDonationHistory || this.contract.query.get_donation_history;
+    if (typeof getDonationHistoryQuery !== 'function') {
+      throw new Error('Método getDonationHistory não encontrado no contrato (verifique ABI)');
+    }
+    const { result, output } = await getDonationHistoryQuery(
       signer.address,
       { value: 0, gasLimit: -1 },
       organizationAddress
