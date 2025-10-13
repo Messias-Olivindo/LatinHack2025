@@ -93,12 +93,14 @@ router.post('/', async (req, res) => {
     let contractResult = null;
     if (transaction_hash) {
       // Verifica se a organização já está registrada on-chain; aguarda alguns segundos se necessário
-      const maxAttempts = 12; // ~24s com 2s de intervalo
+      const maxAttempts = 18; // ~36s com 2s de intervalo (Pop pode demorar)
       const delay = (ms) => new Promise((r) => setTimeout(r, ms));
       let registered = false;
+      let lastCheckTs = null;
       for (let i = 0; i < maxAttempts; i++) {
         try {
           registered = await contractService.isOrganizationRegistered(wallet_address);
+          lastCheckTs = Date.now();
         } catch (_) {
           registered = false;
         }
@@ -107,6 +109,12 @@ router.post('/', async (req, res) => {
       }
 
       if (!registered) {
+        // Log extra para diagnóstico
+        console.warn('[organizations.create] 422 ONCHAIN_NOT_REGISTERED', {
+          wallet: wallet_address,
+          tx: transaction_hash,
+          lastCheckTs
+        });
         return res.status(422).json({
           error: 'Registro on-chain da organização não confirmado ainda. Tente novamente em instantes.',
           code: 'ONCHAIN_NOT_REGISTERED'

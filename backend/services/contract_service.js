@@ -20,6 +20,27 @@ class ContractService {
     this.chainDecimals = 12; // default Substrate decimals
   }
 
+  // Constrói um WeightV2 grande; se indisponível, retorna -1 (auto)
+  _buildWeightV2(refTimeStr, proofSizeStr) {
+    try {
+      return this.api?.registry?.createType('WeightV2', {
+        refTime: refTimeStr,
+        proofSize: proofSizeStr
+      });
+    } catch {
+      return -1; // fallback
+    }
+  }
+
+  // Sequência de tentativas de gas para queries em nodes mais exigentes (ex.: Pop)
+  _gasAttempts() {
+    return [
+      this._buildWeightV2('1000000000000000', '16777216'), // 1e15, 16MiB
+      this._buildWeightV2('2000000000000000', '33554432'), // 2e15, 32MiB
+      -1
+    ];
+  }
+
   // Conecta com a blockchain Polkadot Paseo
   async connect() {
     const endpoint = process.env.PASEO_WS_ENDPOINT;
@@ -59,6 +80,17 @@ class ContractService {
       const decs = this.api.registry.chainDecimals;
       if (Array.isArray(decs) && decs.length > 0) {
         this.chainDecimals = decs[0];
+      }
+
+      // Verifica se o endereço é realmente um contrato implantado
+      try {
+        const info = await this.api.query.contracts?.contractInfoOf?.(this.contractAddress);
+        const hasInfo = info && info.isSome;
+        if (!hasInfo) {
+          throw new Error(`Endereço configurado não é um contrato implantado nesta rede: ${this.contractAddress}`);
+        }
+      } catch (e) {
+        throw new Error(`Falha ao validar endereço do contrato: ${e?.message || e}`);
       }
 
       this.isConnected = true;
@@ -377,23 +409,31 @@ class ContractService {
     if (!this.isConnected || !this.api || !this.contract) {
       throw new Error('Contrato não conectado');
     }
-
-    // Usa o signer do backend para executar query
-    const seed = process.env.PASEO_SENDER_SEED;
-    if (!seed) throw new Error('Seed do remetente não configurada. Defina PASEO_SENDER_SEED no .env');
-    await cryptoWaitReady();
-    const keyring = new Keyring({ type: 'sr25519' });
-    const signer = keyring.createFromUri(seed);
+    // Para queries, não precisamos de seed; qualquer endereço válido pode ser usado como "from"
+    const from = organizationAddress;
 
     const getBalanceQuery = this.contract.query.getBalance || this.contract.query.get_balance;
     if (typeof getBalanceQuery !== 'function') {
       throw new Error('Método getBalance não encontrado no contrato (verifique ABI)');
     }
-    const { result, output } = await getBalanceQuery(signer.address, { value: 0, gasLimit: -1 }, organizationAddress);
-    this.ensureOkResult(result, 'Query get_balance');
+    let qResult = null;
+    let qOutput = null;
+    let ok = false;
+    for (const gas of this._gasAttempts()) {
+      try {
+        const { result, output } = await getBalanceQuery(from, { value: 0, gasLimit: gas }, organizationAddress);
+        if (result?.isOk) {
+          qResult = result;
+          qOutput = output;
+          ok = true;
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!ok) throw new Error('Query get_balance falhou');
 
     // output é Result<Balance, _> conforme ABI; extraímos número
-    const out = output?.toJSON?.();
+    const out = qOutput?.toJSON?.();
     // Estrutura: { ok: <balance string> } ou similar dependendo do codec
     let balancePlanck = 0n;
     if (out && typeof out === 'object' && 'ok' in out) {
@@ -401,7 +441,7 @@ class ContractService {
       balancePlanck = BigInt(val);
     } else {
       // fallback: tenta toString
-      balancePlanck = BigInt(output?.toString?.() || '0');
+  balancePlanck = BigInt(qOutput?.toString?.() || '0');
     }
 
     return {
@@ -415,25 +455,78 @@ class ContractService {
     if (!this.isConnected || !this.api || !this.contract) {
       throw new Error('Contrato não conectado');
     }
-
-    const seed = process.env.PASEO_SENDER_SEED;
-    if (!seed) throw new Error('Seed do remetente não configurada. Defina PASEO_SENDER_SEED no .env');
-    await cryptoWaitReady();
-    const keyring = new Keyring({ type: 'sr25519' });
-    const signer = keyring.createFromUri(seed);
-
+    // Tentamos múltiplas abordagens para contornar diferenças do node (Pop) e evitar Err/module.
+    const callers = [organizationAddress, this.contractAddress].filter(Boolean);
     const isRegisteredQuery = this.contract.query.isOrganizationRegistered || this.contract.query.is_organization_registered;
     if (typeof isRegisteredQuery !== 'function') {
       throw new Error('Método isOrganizationRegistered não encontrado no contrato (verifique ABI)');
     }
-    const { result, output } = await isRegisteredQuery(signer.address, { value: 0, gasLimit: -1 }, organizationAddress);
-    this.ensureOkResult(result, 'Query is_organization_registered');
 
-    const out = output?.toJSON?.();
-    if (out && typeof out === 'object' && 'ok' in out) {
-      return Boolean(out.ok);
+    // 1) Tenta consulta booleana direta com diferentes callers
+    for (const from of callers) {
+      try {
+        let gotOk = false;
+        let output = null;
+        for (const gas of this._gasAttempts()) {
+          try {
+            const res = await isRegisteredQuery(from, { value: 0, gasLimit: gas }, organizationAddress);
+            if (res?.result?.isOk) {
+              output = res.output;
+              gotOk = true;
+              break;
+            }
+          } catch (_) {}
+        }
+        if (gotOk) {
+          // Result<bool, _>
+          const outJson = output?.toJSON?.();
+          if (outJson && typeof outJson === 'object' && 'ok' in outJson) {
+            return Boolean(outJson.ok);
+          }
+          const outHuman = output?.toHuman?.();
+          if (typeof outHuman === 'boolean') return outHuman;
+          if (outHuman && typeof outHuman === 'object' && 'Ok' in outHuman) return Boolean(outHuman.Ok);
+          // fallback: string "true"/"false"
+          const s = output?.toString?.();
+          if (s === 'true' || s === 'false') return s === 'true';
+        }
+        // Caso isErr, seguimos para o próximo caller sem lançar.
+      } catch (_) {
+        // Ignora e tenta próxima estratégia
+      }
     }
-    return Boolean(output?.toHuman?.());
+
+    // 2) Fallback: consulta dados completos da organização e infere registro pela presença (Some)
+    const data = await this.getOrganizationData(organizationAddress).catch(() => null);
+    if (data) return true; // está registrada se existir algum dado
+
+    // 3) Fallback adicional: verifica se aparece na lista de organizações
+    try {
+      const from = this.contractAddress;
+      const listQuery = this.contract.query.listOrganizations || this.contract.query.list_organizations;
+      if (typeof listQuery === 'function') {
+        let output = null;
+        for (const gas of this._gasAttempts()) {
+          try {
+            const res = await listQuery(from, { value: 0, gasLimit: gas });
+            if (res?.result?.isOk) {
+              output = res.output;
+              break;
+            }
+          } catch (_) {}
+        }
+        if (output) {
+          const human = output?.toHuman?.();
+          const arr = human?.Ok || human || [];
+          if (Array.isArray(arr)) {
+            return arr.some((addr) => String(addr) === String(organizationAddress));
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Não foi possível confirmar
+    return false;
   }
 
   // Lista todas organizações registradas
@@ -441,26 +534,28 @@ class ContractService {
     if (!this.isConnected || !this.api || !this.contract) {
       throw new Error('Contrato não conectado');
     }
+    // Para queries sem endereço específico, usamos o endereço do próprio contrato como caller
+    const from = this.contractAddress;
 
-    const seed = process.env.PASEO_SENDER_SEED;
-    if (!seed) throw new Error('Seed do remetente não configurada. Defina PASEO_SENDER_SEED no .env');
-    await cryptoWaitReady();
-    const keyring = new Keyring({ type: 'sr25519' });
-    const signer = keyring.createFromUri(seed);
-
-    // Preferimos listar aprovadas
-    const listApprovedQuery = this.contract.query.listApprovedOrganizations || this.contract.query.list_approved_organizations;
-    if (typeof listApprovedQuery !== 'function') {
-      throw new Error('Método listApprovedOrganizations não encontrado no contrato (verifique ABI)');
+    // ABI atual expõe apenas list_organizations
+    const listQuery = this.contract.query.listOrganizations || this.contract.query.list_organizations;
+    if (typeof listQuery !== 'function') {
+      throw new Error('Método list_organizations não encontrado no contrato (verifique ABI)');
     }
-    const { result, output } = await listApprovedQuery(signer.address, { value: 0, gasLimit: -1 });
-    this.ensureOkResult(result, 'Query list_approved_organizations');
-
-    const out = output?.toHuman?.();
-    let addresses = [];
-    if (out && out.Ok) {
-      addresses = out.Ok; // geralmente já em formato SS58
+    let out = null;
+    let ok = false;
+    for (const gas of this._gasAttempts()) {
+      try {
+        const { result, output } = await listQuery(from, { value: 0, gasLimit: gas });
+        if (result?.isOk) {
+          out = output?.toHuman?.();
+          ok = true;
+          break;
+        }
+      } catch (_) {}
     }
+    if (!ok) throw new Error('Query list_organizations falhou');
+    const addresses = (out && out.Ok && Array.isArray(out.Ok)) ? out.Ok : [];
 
     // Opcionalmente enriquece com dados do banco se existir
     const enriched = await Promise.all(addresses.map(async (addr) => {
@@ -475,24 +570,49 @@ class ContractService {
     return enriched;
   }
 
+  // Obtém dados completos da organização; retorna objeto (human) ou null
+  async getOrganizationData(organizationAddress) {
+    if (!this.isConnected || !this.api || !this.contract) {
+      throw new Error('Contrato não conectado');
+    }
+    const from = organizationAddress;
+    const getDataQuery = this.contract.query.getOrganizationData || this.contract.query.get_organization_data;
+    if (typeof getDataQuery !== 'function') {
+      throw new Error('Método get_organization_data não encontrado no contrato (verifique ABI)');
+    }
+    let human = null;
+    let ok = false;
+    for (const gas of this._gasAttempts()) {
+      try {
+        const { result, output } = await getDataQuery(from, { value: 0, gasLimit: gas }, organizationAddress);
+        if (result?.isOk) {
+          human = output?.toHuman?.();
+          ok = true;
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!ok) return null;
+    if (human && human.Ok && human.Ok.Some) {
+      return human.Ok.Some;
+    }
+    return null;
+  }
+
   // Obtém histórico de doações do contrato
   async getDonationHistory(organizationAddress, limit = 50) {
     if (!this.isConnected || !this.api || !this.contract) {
       throw new Error('Contrato não conectado');
     }
-
-    const seed = process.env.PASEO_SENDER_SEED;
-    if (!seed) throw new Error('Seed do remetente não configurada. Defina PASEO_SENDER_SEED no .env');
-    await cryptoWaitReady();
-    const keyring = new Keyring({ type: 'sr25519' });
-    const signer = keyring.createFromUri(seed);
+    // Query pode usar o endereço da organização como caller
+    const from = organizationAddress;
 
     const getDonationHistoryQuery = this.contract.query.getDonationHistory || this.contract.query.get_donation_history;
     if (typeof getDonationHistoryQuery !== 'function') {
       throw new Error('Método getDonationHistory não encontrado no contrato (verifique ABI)');
     }
     const { result, output } = await getDonationHistoryQuery(
-      signer.address,
+      from,
       { value: 0, gasLimit: -1 },
       organizationAddress
     );

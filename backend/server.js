@@ -11,6 +11,7 @@ const donorsRoutes = require('./routes/donors');
 const donationsRoutes = require('./routes/donations');
 const withdrawalsRoutes = require('./routes/withdrawals');
 const currencyRoutes = require('./routes/currency');
+const chainRoutes = require('./routes/chain');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -44,6 +45,7 @@ app.use('/api/donors', donorsRoutes);
 app.use('/api/donations', donationsRoutes);
 app.use('/api/withdrawals', withdrawalsRoutes);
 app.use('/api/currency', currencyRoutes);
+app.use('/api/chain', chainRoutes);
 
 // Rota de health check
 app.get('/health', (req, res) => {

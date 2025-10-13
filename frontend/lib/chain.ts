@@ -12,6 +12,20 @@ export async function getApi() {
   if (!ws) throw new Error("NEXT_PUBLIC_PASEO_WS_ENDPOINT não configurado")
   const provider = new WsProvider(ws)
   _api = await ApiPromise.create({ provider })
+  // Verifica rede esperada (opcional)
+  try {
+    const expected = process.env.NEXT_PUBLIC_EXPECTED_CHAIN
+    if (expected) {
+      const chain = await _api.rpc.system.chain()
+      const chainName = chain.toString()
+      if (!chainName.toLowerCase().includes(expected.toLowerCase())) {
+        throw new Error(`Conectado à rede '${chainName}', mas era esperado '${expected}'. Verifique o endpoint WebSocket.`)
+      }
+    }
+  } catch (e) {
+    // se falhar leitura do chain, repassa o erro
+    throw e
+  }
   return _api
 }
 
@@ -22,6 +36,83 @@ export async function getContract() {
   if (!address) throw new Error("NEXT_PUBLIC_CONTRACT_ADDRESS não configurado")
   _contract = new ContractPromise(api, abi as any, address)
   return _contract
+}
+
+export function getContractAddress(): string {
+  const address = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS as string
+  if (!address) throw new Error("NEXT_PUBLIC_CONTRACT_ADDRESS não configurado")
+  return address
+}
+function buildWeightV2(api: ApiPromise, refTime: string, proofSize: string): any {
+  try {
+    return (api.registry as any).createType("WeightV2", { refTime, proofSize })
+  } catch {
+    return -1 as any
+  }
+}
+
+async function simulateRegister(
+  api: ApiPromise,
+  contract: ContractPromise,
+  fromAddress: string,
+  name: string
+) {
+  const attempts = [
+    buildWeightV2(api, "1000000000000000", "16777216"), // 1e15 refTime, 16MiB
+    buildWeightV2(api, "2000000000000000", "33554432"), // 2e15, 32MiB
+    -1 as any,
+  ]
+  let lastErr: any = null
+  for (const gas of attempts) {
+    const res =
+      (await (contract.query as any).registerOrganization?.(fromAddress, { value: 0, gasLimit: gas }, name)) ||
+      (await (contract.query as any).register_organization(fromAddress, { value: 0, gasLimit: gas }, name))
+    const { gasRequired, storageDeposit, result } = res
+    if ((result as any)?.isOk) return { gasRequired, storageDeposit, result }
+    lastErr = (result as any)?.asErr
+    // se não for erro de gas, não adianta tentar mais
+    if (!lastErr?.isModule) break
+    try {
+      const decoded: any = (api.registry as any).findMetaError(lastErr.asModule)
+      const name = `${decoded.section}.${decoded.name}`
+      if (!name.toLowerCase().includes("outofgas")) break
+    } catch {}
+  }
+  return { gasRequired: null, storageDeposit: null, result: { isOk: false, asErr: lastErr } as any }
+}
+
+async function simulateDonate(
+  api: ApiPromise,
+  contract: ContractPromise,
+  fromAddress: string,
+  value: bigint,
+  toAddress: string,
+  optMessage: any
+) {
+  const attempts = [
+    buildWeightV2(api, "1000000000000000", "16777216"),
+    buildWeightV2(api, "2000000000000000", "33554432"),
+    -1 as any,
+  ]
+  let lastErr: any = null
+  for (const gas of attempts) {
+    const sim = await (contract.query as any).donate(
+      fromAddress,
+      { value, gasLimit: gas },
+      toAddress,
+      optMessage
+    )
+    const { gasRequired, result, storageDeposit } = sim
+    if ((result as any).isOk) return { gasRequired, storageDeposit, result }
+    lastErr = (result as any).asErr
+    if (!lastErr?.isModule) break
+    try {
+      const decoded: any = (api.registry as any).findMetaError(lastErr.asModule)
+      const name = `${decoded.section}.${decoded.name}`
+      if (!name.toLowerCase().includes("outofgas")) break
+    } catch {}
+  }
+  return { gasRequired: null, storageDeposit: null, result: { isOk: false, asErr: lastErr } as any }
 }
 
 // Helpers de unidade/saldo
@@ -139,25 +230,7 @@ export async function donateWithExtension(params: {
 
   const optMessage = message && message.length > 0 ? message : null
 
-  // Gas alto para simulação
-  const makeMaxGas = () => {
-    try {
-      const refTime = "1000000000000"
-      const proofSize = "1048576"
-      return (api.registry as any).createType("WeightV2", { refTime, proofSize })
-    } catch {
-      return -1 as any
-    }
-  }
-  const simGas = makeMaxGas()
-
-  const sim = await (contract.query as any).donate(
-    fromAddress,
-    { value, gasLimit: simGas },
-    toAddress,
-    optMessage
-  )
-  const { gasRequired, result } = sim
+  const { gasRequired, result } = await simulateDonate(api, contract, fromAddress, value, toAddress, optMessage)
   if ((result as any).isErr) {
     const err = (result as any).asErr
     let msg = err.toString?.()
@@ -209,21 +282,7 @@ export async function registerOrganizationWithExtension(fromAddress: string, nam
     // ignore erros de checagem, prossegue para simular
   }
 
-  // Prepara um gasLimit generoso para a simulação (WeightV2). Fallback para -1 se necessário.
-  const makeMaxGas = () => {
-    try {
-      const refTime = "1000000000000" // 1e12
-      const proofSize = "1048576" // 1 MiB
-      return (api.registry as any).createType("WeightV2", { refTime, proofSize })
-    } catch {
-      return -1 as any
-    }
-  }
-  const simGas = makeMaxGas()
-
-  const { gasRequired, storageDeposit, result } =
-    (await (contract.query as any).registerOrganization?.(fromAddress, { value: 0, gasLimit: simGas }, name)) ||
-    (await (contract.query as any).register_organization(fromAddress, { value: 0, gasLimit: simGas }, name))
+  const { gasRequired, storageDeposit, result } = await simulateRegister(api, contract, fromAddress, name)
 
   if (!(result as any)?.isOk) {
     const errAny: any = (result as any)?.asErr
@@ -271,19 +330,64 @@ export async function registerOrganizationWithExtension(fromAddress: string, nam
 
 export async function isOrganizationRegistered(fromAddress: string, organizationAddress: string): Promise<boolean> {
   const contract = await getContract()
-  const { result, output } =
-    (await (contract.query as any).isOrganizationRegistered?.(fromAddress, { value: 0, gasLimit: -1 }, organizationAddress)) ||
-    (await (contract.query as any).is_organization_registered(fromAddress, { value: 0, gasLimit: -1 }, organizationAddress))
+  const api = await getApi()
+  const candidates = [fromAddress, organizationAddress, getContractAddress()]
+
+  const gasAttempts = [
+    buildWeightV2(api, "1000000000000000", "16777216"),
+    buildWeightV2(api, "2000000000000000", "33554432"),
+    -1 as any,
+  ]
+
+  let result: any = null
+  let output: any = null
+  outer: for (const caller of candidates) {
+    for (const gas of gasAttempts) {
+      try {
+        const res =
+          (await (contract.query as any).isOrganizationRegistered?.(caller, { value: 0, gasLimit: gas }, organizationAddress)) ||
+          (await (contract.query as any).is_organization_registered(caller, { value: 0, gasLimit: gas }, organizationAddress))
+        result = res.result
+        output = res.output
+        if (!(result as any).isErr) break outer
+      } catch {}
+    }
+  }
 
   if ((result as any).isErr) {
     return false
   }
 
   const outJson: any = (output as any)?.toJSON?.()
-  if (outJson && typeof outJson === "object" && "ok" in outJson) {
-    return Boolean(outJson.ok)
-  }
   const outHuman: any = (output as any)?.toHuman?.()
-  if (typeof outHuman === "boolean") return outHuman
-  return Boolean(outHuman)
+
+  const coerceBool = (val: any): boolean | null => {
+    if (typeof val === 'boolean') return val
+    if (typeof val === 'string') {
+      const s = val.toLowerCase()
+      if (s === 'true') return true
+      if (s === 'false') return false
+    }
+    if (val && typeof val === 'object') {
+      // tenta chaves comuns de Result
+      if ('Ok' in val) return coerceBool((val as any).Ok)
+      if ('ok' in val) return coerceBool((val as any).ok)
+      // percorre níveis rasos
+      for (const k of Object.keys(val)) {
+        const b = coerceBool((val as any)[k])
+        if (b !== null) return b
+      }
+    }
+    return null
+  }
+
+  const b1 = coerceBool(outJson)
+  if (b1 !== null) return b1
+  const b2 = coerceBool(outHuman)
+  if (b2 !== null) return b2
+  // fallback: se houver representação textual "true" em algum lugar
+  const text = String(outHuman ?? outJson ?? '').toLowerCase()
+  if (text.includes('true')) return true
+  if (text.includes('false')) return false
+  return false
 }
