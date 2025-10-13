@@ -16,7 +16,7 @@ import { Globe, ArrowLeft, Heart, CheckCircle2, AlertCircle, Loader2, MapPin, Tr
 import { SiteHeader } from "@/components/site-header"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
-import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck } from "@/lib/chain"
+import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck, isOrganizationRegistered } from "@/lib/chain"
 import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
@@ -98,6 +98,16 @@ export default function DonatePage() {
           console.error("Erro na conversão BRL->DOT:", convErr)
           throw new Error("Não foi possível converter BRL para DOT no momento")
         }
+      }
+
+      // 1.2) Verifica se a organização está registrada on-chain (o contrato pode rejeitar caso não esteja)
+      try {
+        const registered = await isOrganizationRegistered(selectedAccount.address, organization.wallet_address)
+        if (!registered) {
+          throw new Error("A organização ainda não está registrada no contrato. Aguarde a confirmação on-chain.")
+        }
+      } catch (regErr: any) {
+        throw regErr
       }
 
       // 1.5) Checagem de saldo: amount + pequeno buffer para taxas e ED

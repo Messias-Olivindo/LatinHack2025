@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Globe, ArrowLeft, Building2, CheckCircle2, Wallet } from "lucide-react"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService } from "@/lib/services/organizations.service"
-import { registerOrganizationWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck } from "@/lib/chain"
+import { registerOrganizationWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck, isOrganizationRegistered } from "@/lib/chain"
 
 export default function OrganizationRegisterPage() {
   const router = useRouter()
@@ -24,6 +24,7 @@ export default function OrganizationRegisterPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
+  const [progress, setProgress] = useState<string | null>(null)
 
   // Form state
   const [formData, setFormData] = useState({
@@ -83,7 +84,8 @@ export default function OrganizationRegisterPage() {
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
-    setLoading(true)
+  setLoading(true)
+  setProgress(null)
 
     try {
       let walletAddress = ""
@@ -100,17 +102,17 @@ export default function OrganizationRegisterPage() {
         }
         walletAddress = selectedAccount.address
       } else {
-        // manual: usuário informa um endereço SS58
-        if (!formData.walletAddress || formData.walletAddress.trim().length < 8) {
-          setError("Informe um endereço de carteira SS58 válido")
-          setLoading(false)
-          return
-        }
-        walletAddress = formData.walletAddress.trim()
+        // manual: só podemos prosseguir se essa conta estiver conectada na extensão e selecionada
+        // Para garantir registro on-chain, exigimos usar a carteira conectada
+        setError(
+          "Para registrar no contrato, conecte essa carteira na extensão Polkadot e selecione 'Usar carteira conectada'."
+        )
+        setLoading(false)
+        return
       }
 
-      // Checar saldo mínimo para taxas quando for usar a carteira conectada (pois irá assinar)
-      if (formData.walletOption === "use_connected" && walletAddress) {
+      // Checar saldo mínimo para taxas (pois irá assinar)
+      if (walletAddress) {
         try {
           const { decimals } = await getTokenInfo()
           const zero = toPlanck(0, decimals)
@@ -131,19 +133,64 @@ export default function OrganizationRegisterPage() {
       } catch (chainErr: any) {
         // Se falhar a tx on-chain, ainda permitimos cadastro no banco com skip (opcional)
         console.error("Falha ao registrar no contrato:", chainErr)
+        setError(chainErr?.message || "Falha ao registrar no contrato")
+        setLoading(false)
+        return
       }
 
-      // Chama backend, incluindo transaction_hash se disponível
-      const response = await organizationsService.create({
-        wallet_address: walletAddress,
-        name: formData.organizationName,
-        description: formData.description,
-        email: formData.email,
-        phone: formData.phone,
-        category: formData.category || "outros",
-        website: formData.website,
-        ...(txHash ? { transaction_hash: txHash } : { skip_contract: true }),
-      } as any)
+      // Aguarda confirmação on-chain antes de chamar o backend
+      setProgress("Aguardando confirmação on-chain do registro da organização...")
+      const maxAttempts = 15 // ~30s com 2s
+      const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
+      let confirmed = false
+      for (let i = 0; i < maxAttempts; i++) {
+        try {
+          const reg = await isOrganizationRegistered(walletAddress, walletAddress)
+          if (reg) { confirmed = true; break }
+        } catch (_) {}
+        await delay(2000)
+      }
+
+      if (!confirmed) {
+        setError("Registro on-chain ainda não confirmado. Tente novamente em alguns segundos.")
+        setLoading(false)
+        setProgress(null)
+        return
+      }
+
+      // Chama backend, incluindo transaction_hash (obrigatório). Re-tenta se 422 ONCHAIN_NOT_REGISTERED por pequena latência.
+      setProgress("Confirmado on-chain. Salvando dados no servidor...")
+      let response: any
+      try {
+        response = await organizationsService.create({
+          wallet_address: walletAddress,
+          name: formData.organizationName,
+          description: formData.description,
+          email: formData.email,
+          phone: formData.phone,
+          category: formData.category || "outros",
+          website: formData.website,
+          transaction_hash: txHash,
+        } as any)
+      } catch (e: any) {
+        const msg = String(e?.message || "")
+        if (msg.includes("ONCHAIN_NOT_REGISTERED") || msg.toLowerCase().includes("on-chain")) {
+          // pequena espera e mais uma tentativa
+          await delay(3000)
+          response = await organizationsService.create({
+            wallet_address: walletAddress,
+            name: formData.organizationName,
+            description: formData.description,
+            email: formData.email,
+            phone: formData.phone,
+            category: formData.category || "outros",
+            website: formData.website,
+            transaction_hash: txHash,
+          } as any)
+        } else {
+          throw e
+        }
+      }
 
       setSuccess(true)
 
@@ -155,6 +202,7 @@ export default function OrganizationRegisterPage() {
       setError(err.message || "Erro ao cadastrar organização. Tente novamente.")
     } finally {
       setLoading(false)
+      setProgress(null)
     }
   }
 
@@ -228,6 +276,12 @@ export default function OrganizationRegisterPage() {
             {error && (
               <Alert variant="destructive" className="mb-6">
                 <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            {progress && (
+              <Alert className="mb-6">
+                <AlertDescription>{progress}</AlertDescription>
               </Alert>
             )}
 

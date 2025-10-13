@@ -81,14 +81,45 @@ router.post('/', async (req, res) => {
       return res.status(409).json({ error: 'Wallet address já cadastrado' });
     }
 
-    // Registrar no contrato (real) quando aplicável
+    // Conectar ao contrato
+    if (!contractService.isConnected) {
+      const ok = await contractService.connect();
+      if (!ok) {
+        return res.status(503).json({ error: 'Não foi possível conectar ao contrato para validar o registro on-chain' });
+      }
+    }
+
+    // Garantir que só criaremos no banco após o registro on-chain
     let contractResult = null;
     if (transaction_hash) {
-      // Frontend já assinou e enviou a tx; apenas registra no banco
+      // Verifica se a organização já está registrada on-chain; aguarda alguns segundos se necessário
+      const maxAttempts = 12; // ~24s com 2s de intervalo
+      const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+      let registered = false;
+      for (let i = 0; i < maxAttempts; i++) {
+        try {
+          registered = await contractService.isOrganizationRegistered(wallet_address);
+        } catch (_) {
+          registered = false;
+        }
+        if (registered) break;
+        await delay(2000);
+      }
+
+      if (!registered) {
+        return res.status(422).json({
+          error: 'Registro on-chain da organização não confirmado ainda. Tente novamente em instantes.',
+          code: 'ONCHAIN_NOT_REGISTERED'
+        });
+      }
+
       contractResult = { success: true, transactionHash: transaction_hash };
-    } else if (!skip_contract) {
-      // Fluxo antigo: backend assina e envia a transação
-      contractResult = await contractService.registerOrganization(wallet_address, name);
+    } else {
+      // Não permitimos criar no banco sem evidência de registro on-chain
+      return res.status(422).json({
+        error: 'É necessário fornecer transaction_hash de um registro on-chain bem-sucedido para cadastrar a organização.',
+        code: 'TX_HASH_REQUIRED'
+      });
     }
 
     // Criar organização no banco de dados

@@ -139,16 +139,36 @@ export async function donateWithExtension(params: {
 
   const optMessage = message && message.length > 0 ? message : null
 
+  // Gas alto para simulação
+  const makeMaxGas = () => {
+    try {
+      const refTime = "1000000000000"
+      const proofSize = "1048576"
+      return (api.registry as any).createType("WeightV2", { refTime, proofSize })
+    } catch {
+      return -1 as any
+    }
+  }
+  const simGas = makeMaxGas()
+
   const sim = await (contract.query as any).donate(
     fromAddress,
-    { value, gasLimit: -1 },
+    { value, gasLimit: simGas },
     toAddress,
     optMessage
   )
   const { gasRequired, result } = sim
   if ((result as any).isErr) {
     const err = (result as any).asErr
-    throw new Error(`Simulação donate falhou: ${err.toString?.()}`)
+    let msg = err.toString?.()
+    try {
+      if ((err as any).isModule) {
+        const api = await getApi()
+        const decoded: any = (api.registry as any).findMetaError((err as any).asModule)
+        msg = `${decoded.section}.${decoded.name}: ${decoded.docs?.join(" ")}`
+      }
+    } catch {}
+    throw new Error(`Simulação donate falhou: ${msg}`)
   }
 
   const gasLimit: any = (gasRequired as any).muln ? (gasRequired as any).muln(2) : gasRequired
@@ -179,13 +199,42 @@ export async function registerOrganizationWithExtension(fromAddress: string, nam
   const api = await getApi()
   const contract = await getContract()
 
+  // Pré-checagem: evitar tentativa se já estiver registrada
+  try {
+    const already = await isOrganizationRegistered(fromAddress, fromAddress)
+    if (already) {
+      throw new Error("Esta conta já está registrada como organização no contrato.")
+    }
+  } catch (_) {
+    // ignore erros de checagem, prossegue para simular
+  }
+
+  // Prepara um gasLimit generoso para a simulação (WeightV2). Fallback para -1 se necessário.
+  const makeMaxGas = () => {
+    try {
+      const refTime = "1000000000000" // 1e12
+      const proofSize = "1048576" // 1 MiB
+      return (api.registry as any).createType("WeightV2", { refTime, proofSize })
+    } catch {
+      return -1 as any
+    }
+  }
+  const simGas = makeMaxGas()
+
   const { gasRequired, storageDeposit, result } =
-    (await (contract.query as any).registerOrganization?.(fromAddress, { value: 0, gasLimit: -1 }, name)) ||
-    (await (contract.query as any).register_organization(fromAddress, { value: 0, gasLimit: -1 }, name))
+    (await (contract.query as any).registerOrganization?.(fromAddress, { value: 0, gasLimit: simGas }, name)) ||
+    (await (contract.query as any).register_organization(fromAddress, { value: 0, gasLimit: simGas }, name))
 
   if (!(result as any)?.isOk) {
-    const err = (result as any)?.asErr?.toString?.() || JSON.stringify((result as any)?.toHuman?.())
-    throw new Error(`Falha na simulação: ${err}`)
+    const errAny: any = (result as any)?.asErr
+    let msg = errAny?.toString?.() || JSON.stringify((result as any)?.toHuman?.())
+    try {
+      if (errAny?.isModule) {
+        const decoded: any = (api.registry as any).findMetaError(errAny.asModule)
+        msg = `${decoded.section}.${decoded.name}: ${decoded.docs?.join(" ")}`
+      }
+    } catch {}
+    throw new Error(`Falha na simulação: ${msg}`)
   }
 
   const gasLimit = (gasRequired as any).muln ? (gasRequired as any).muln(2) : gasRequired
@@ -208,7 +257,7 @@ export async function registerOrganizationWithExtension(fromAddress: string, nam
           unsub && unsub()
           return reject(new Error(message))
         }
-        if (status.isInBlock || status.isFinalized) {
+        if (status.isFinalized) {
           const hash = tx.hash.toHex()
           unsub && unsub()
           resolve(hash)
