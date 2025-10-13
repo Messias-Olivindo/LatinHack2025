@@ -1,9 +1,10 @@
 # DonateChain
 
-Aplicação Web3 com backend Node.js, Supabase e integração a contrato inteligente (Ink! na testnet Paseo). Este repositório inclui a API e a configuração de conexão com a blockchain.
+Aplicação Web3 com backend Node.js, Supabase e integração a contrato inteligente (Ink! na testnet Paseo Pop Network). Este repositório inclui a API e a configuração de conexão com a blockchain.
 
 ## Sumário
 - [Descrição](#descrição)
+- [Deploy](#deploy)
 - [Rede e Contrato](#rede-e-contrato)
 - [Pré-requisitos](#pré-requisitos)
 - [Configuração](#configuração)
@@ -11,12 +12,17 @@ Aplicação Web3 com backend Node.js, Supabase e integração a contrato intelig
 - [Como testar rápido](#como-testar-rápido)
 
 ## Descrição
-- Objetivo: onateChain é uma plataforma de doações on-chain que conecta doadores a organizações verificadas, oferecendo transparência ponta a ponta: cadastro e aprovação de organizações, doações via carteira Polkadot, registro público on-chain e solicitação de saques pelas entidades. A API centraliza autenticação, persistência (Supabase) e integração com o contrato Ink! na testnet Paseo.
+- Objetivo: DonateChain é uma plataforma de doações on-chain que conecta doadores a organizações verificadas, oferecendo transparência ponta a ponta: cadastro e aprovação de organizações, doações via carteira Polkadot, registro público on-chain e solicitação de saques pelas entidades. A API centraliza autenticação, persistência (Supabase) e integração com o contrato Ink! na testnet Paseo.
 - Principais componentes:
   - Backend (Node.js/Express): API, autenticação JWT/Supabase, integração com contrato.
   - Supabase: persistência e serviços auxiliares.
   - Blockchain: contrato Ink! implantado na testnet Paseo.
   - Conversão de moedas: API CoinGecko.
+
+## Deploy
+- Frontend: [https://latin-hack2025-tptz.vercel.app/](https://latin-hack2025-tptz.vercel.app/)
+- Backend: [https://latinhack2025-production.up.railway.app/](https://latinhack2025-production.up.railway.app/)
+- Endereço do contrato inteligente (Testnet Pop Network): 14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ
 
 ## Rede e Contrato
 - Rede: Paseo (testnet Polkadot).
