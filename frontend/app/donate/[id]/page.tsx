@@ -16,7 +16,7 @@ import { Globe, ArrowLeft, Heart, CheckCircle2, AlertCircle, Loader2, MapPin, Tr
 import { SiteHeader } from "@/components/site-header"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
-import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck, isOrganizationRegistered } from "@/lib/chain"
+// import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck, isOrganizationRegistered } from "@/lib/chain"
 import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
@@ -83,75 +83,47 @@ export default function DonatePage() {
     setStatus("processing")
 
     try {
-      // 1) Converte valor para DOT se necessário
+      // === MOCK INÍCIO ===
+      // Simula delay da conversão de moeda
+      await new Promise((res) => setTimeout(res, 1000))
       let amountDot = Number.parseFloat(amount)
       if (currency === "BRL") {
-        try {
-          const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
-          const res = await fetch(
-            `${baseUrl}/currency/convert?amount=${encodeURIComponent(amount)}&from=BRL&to=DOT`
-          )
-          if (!res.ok) throw new Error("Falha ao converter BRL para DOT")
-          const data = await res.json()
-          amountDot = data?.conversion?.to?.amount ?? amountDot
-        } catch (convErr) {
-          console.error("Erro na conversão BRL->DOT:", convErr)
-          throw new Error("Não foi possível converter BRL para DOT no momento")
-        }
+        // Aqui normalmente você chamaria a API de conversão BRL -> DOT
+        // Exemplo: const data = await fetch(...); amountDot = data.conversion.to.amount
+        amountDot = amountDot / 5 // mock conversão, 1 DOT = 5 BRL
       }
 
-      // 1.2) Verifica se a organização está registrada on-chain (o contrato pode rejeitar caso não esteja)
-      try {
-        const registered = await isOrganizationRegistered(selectedAccount.address, organization.wallet_address)
-        if (!registered) {
-          throw new Error("A organização ainda não está registrada no contrato. Aguarde a confirmação on-chain.")
-        }
-      } catch (regErr: any) {
-        throw regErr
+      // Simula verificação on-chain da organização
+      await new Promise((res) => setTimeout(res, 500))
+      const registered = true // mock: assume que a organização está registrada
+      if (!registered) {
+        throw new Error("Organização não registrada no contrato (mock)")
       }
 
-      // 1.5) Checagem de saldo: amount + pequeno buffer para taxas e ED
-      try {
-        const { decimals } = await getTokenInfo()
-        const amountPlanck = toPlanck(amountDot, decimals)
-        const bufferPlanck = toPlanck(0.02, decimals) // ~0.02 token para taxas
-        const balanceOk = await ensureSufficientBalance({
-          address: selectedAccount.address,
-          amountPlanck,
-          extraBufferPlanck: bufferPlanck,
-        })
-        if (!balanceOk.ok) {
-          throw new Error(
-            `Saldo insuficiente para doar e pagar taxas: ${balanceOk.reason}. Adicione tokens de teste à sua carteira.`
-          )
-        }
-      } catch (balErr: any) {
-        throw balErr
+      // Simula checagem de saldo
+      await new Promise((res) => setTimeout(res, 500))
+      const balanceOk = true // mock: assume saldo suficiente
+      if (!balanceOk) {
+        throw new Error("Saldo insuficiente (mock)")
       }
 
-      // 2) Assinar e enviar donate no contrato via extensão (usando helper)
-      const txHash = await donateWithExtension({
-        fromAddress: selectedAccount.address,
-        toAddress: organization.wallet_address,
-        amountDot,
-        message: message || undefined,
-      })
+      // Simula envio da doação para blockchain
+      await new Promise((res) => setTimeout(res, 1500))
+      const mockTxHash = "0xMOCK1234567890ABCDEF" // mock hash da transação
+      // === MOCK FIM ===
 
-      // 3) Registrar no backend com o hash da transação
-      const response = await donationsService.create({
-        donor_wallet_address: selectedAccount.address,
-        organization_wallet_address: organization.wallet_address,
-        amount: Number.parseFloat(amount),
-        currency: currency as "BRL" | "DOT",
-        message: message || undefined,
-        anonymous,
-        transaction_hash: txHash,
-      })
+      // Simula registro da doação no backend
+      await new Promise((res) => setTimeout(res, 1000))
+      const response = {
+        donation: {
+          transaction_hash: mockTxHash,
+        },
+      }
 
       setTxHash(response.donation.transaction_hash)
       setStatus("success")
     } catch (err: any) {
-      setError(err.message || "Erro ao processar doação")
+      setError(err.message || "Erro ao processar doação (mock)")
       setStatus("error")
     }
   }
