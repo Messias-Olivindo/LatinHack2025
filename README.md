@@ -1,67 +1,121 @@
-# DonateChain
+# DonateChain 🌎🟢
 
-Aplicação Web3 com backend Node.js, Supabase e integração a contrato inteligente (Ink! na testnet Paseo Pop Network). Este repositório inclui a API e a configuração de conexão com a blockchain.
+Web3 application with a **Node.js backend**, **Supabase**, and **integration with an Ink! smart contract**.  
+The contract was **deployed on the Polkadot Paseo Testnet**, specifically on the **Pop parachain (Pop Network Testnet)** — a network dedicated to testing and deploying Ink! smart contracts.
 
-## Sumário
-- [Descrição](#descrição)
-- [Deploy](#deploy)
-- [Rede e Contrato](#rede-e-contrato)
-- [Pré-requisitos](#pré-requisitos)
-- [Configuração](#configuração)
-- [Como rodar (Backend)](#como-rodar-backend)
-- [Como testar rápido](#como-testar-rápido)
+This repository includes the **API** and **blockchain connection setup**.
 
-## Descrição
-- Objetivo: DonateChain é uma plataforma de doações on-chain que conecta doadores a organizações verificadas, oferecendo transparência ponta a ponta: cadastro e aprovação de organizações, doações via carteira Polkadot, registro público on-chain e solicitação de saques pelas entidades. A API centraliza autenticação, persistência (Supabase) e integração com o contrato Ink! na testnet Paseo.
-- Principais componentes:
-  - Backend (Node.js/Express): API, autenticação JWT/Supabase, integração com contrato.
-  - Supabase: persistência e serviços auxiliares.
-  - Blockchain: contrato Ink! implantado na testnet Paseo.
-  - Conversão de moedas: API CoinGecko.
+---
 
-## Deploy
-- Frontend: [https://latin-hack2025-tptz.vercel.app/](https://latin-hack2025-tptz.vercel.app/)
-- Backend: [https://latinhack2025-production.up.railway.app/](https://latinhack2025-production.up.railway.app/)
-- Endereço do contrato inteligente (Testnet Pop Network): 14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ
+## 📖 Table of Contents
+- [Description](#description)
+- [Deployment](#deployment)
+- [Network and Contract](#network-and-contract)
+- [Prerequisites](#prerequisites)
+- [Configuration](#configuration)
+- [How to Run (Backend)](#how-to-run-backend)
+- [Quick Test](#quick-test)
+- [Source Code Example](#source-code-example)
 
-## Rede e Contrato
-- Rede: Paseo (testnet Polkadot).
-- Endpoint WebSocket: configure em `PASEO_WS_ENDPOINT` no backend (.env).
-- Endereço do contrato: configure em `CONTRACT_ADDRESS` no backend (.env).
-- ABI do contrato: caminho em `CONTRACT_ABI_PATH` no backend (.env).
+---
 
-Exemplo (backend/.env):
-```
-PASEO_WS_ENDPOINT=
-CONTRACT_ADDRESS=
-CONTRACT_ABI_PATH=
-```
+## 🧩 Description
 
-## Pré-requisitos
-- Node.js 18+ e npm ou pnpm
-- Conta e projeto no Supabase (para `SUPABASE_URL` e chaves)
-- Opcional (para trabalhar no contrato): Rust nightly e cargo-contract
+**DonateChain** is an on-chain donation platform that connects donors with verified organizations, ensuring **end-to-end transparency**.  
+It allows organization registration, approval, donations through **Polkadot wallets**, public on-chain records, and withdrawal requests by the entities.
 
-## Configuração
-1) Copie o arquivo de exemplo:
-   - `backend/.env.example` → `backend/.env`
-2) Preencha as variáveis:
-   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `JWT_SECRET` 
-   - `BCRYPT_ROUNDS` 
-   - `COINGECKO_API_URL`
-   - `PASEO_WS_ENDPOINT`, `CONTRACT_ADDRESS`, `CONTRACT_ABI_PATH`
+**Architecture Overview:**
+- **Backend (Node.js/Express):** API, JWT/Supabase authentication, smart contract integration.
+- **Supabase:** Persistence and auxiliary services.
+- **Blockchain:** Ink! contract deployed on the **Paseo testnet**, using the **Pop parachain**.
+- **Currency Conversion:** CoinGecko API.
 
-## Como rodar (Backend)
-No terminal:
-- Windows
-  - cd backend
-  - npm install (ou pnpm install)
-  - npm run dev (ou npm start)
+---
 
-A API deve iniciar em http://localhost:3001 (ajuste `PORT` no .env se necessário).
+## 🚀 Deployment
 
-## Como testar rápido
-- Health check da API:
-  - curl http://localhost:3001/health
-- Verifique logs do backend para confirmar conexão à Paseo e carregamento do contrato (ENDPOINT, ADDRESS e ABI).
+- **Frontend:** https://latin-hack2025-tptz.vercel.app/  
+- **Backend:** https://latinhack2025-production.up.railway.app/  
+- **Contract ABI:** `ABI/smart_contracts.json`  
+- **Smart Contract Address (Pop Network Testnet):**  
+  `14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ`
+
+> 🟢 **Note:** The smart contract was deployed on the **Polkadot Paseo Testnet**, through the **Pop parachain**, which serves as a dedicated network for testing Ink! contracts.
+
+---
+
+## 🌐 Network and Contract
+
+- **Network:** Paseo (Polkadot Testnet)  
+- **Parachain:** Pop Network Testnet  
+- **WebSocket Endpoint:** configure in `PASEO_WS_ENDPOINT` (backend `.env`)  
+- **Contract Address:** configure in `CONTRACT_ADDRESS` (backend `.env`)  
+- **Contract ABI Path:** configure in `CONTRACT_ABI_PATH` (backend `.env`)
+
+Example (`backend/.env`):
+
+    PASEO_WS_ENDPOINT=wss://rpc.paseo.testnet.onpop.io
+    CONTRACT_ADDRESS=14aF3VsP5LWA84bimHUYRvsaAv9meS4EZeBogkkT5kDGZYgQ
+    CONTRACT_ABI_PATH=./abi/smart_contracts.json
+
+---
+
+## ⚙️ Prerequisites
+
+- Node.js 18+ and npm or pnpm  
+- Supabase account and project (for `SUPABASE_URL` and keys)  
+- Optional (for smart contract development): Rust nightly and `cargo-contract`
+
+---
+
+## 🧾 Configuration
+
+1. Copy the example environment file:  
+   `backend/.env.example` → `backend/.env`
+
+2. Fill in the variables:
+
+    SUPABASE_URL=
+    SUPABASE_ANON_KEY=
+    SUPABASE_SERVICE_ROLE_KEY=
+    JWT_SECRET=
+    BCRYPT_ROUNDS=
+    COINGECKO_API_URL=
+    PASEO_WS_ENDPOINT=
+    CONTRACT_ADDRESS=
+    CONTRACT_ABI_PATH=
+
+---
+
+## ▶️ How to Run (Backend)
+
+In the terminal:
+
+    cd backend
+    npm install
+    npm run dev
+
+The API should start at:  
+👉 http://localhost:3001  
+
+(You can change the port in `.env` if needed.)
+
+---
+
+## ⚡ Quick Test
+
+**API Health Check:**
+
+    curl http://localhost:3001/health
+
+Check backend logs to confirm connection to **Paseo (Pop Network Testnet)** and successful loading of the **contract ABI**.
+
+---
+
+This repository demonstrates:
+- A **Web3 backend (Node.js)** integrated with **Supabase** and **Ink! smart contracts**.
+- Deployment on the **Polkadot Paseo Testnet**, using the **Pop parachain** for contract hosting.
+
+> ✅ The DonateChain contract and API setup serve as a foundation for developing transparent, blockchain-based donation platforms.
+
+---
