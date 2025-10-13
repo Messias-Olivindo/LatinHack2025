@@ -404,6 +404,11 @@ export default function InvestorDashboard() {
                               <Badge variant="outline" className="mt-1">
                                 {donation.status === "confirmed" ? "Confirmada" : donation.status}
                               </Badge>
+                              <div className="mt-2">
+                                <Link className="text-sm text-primary hover:underline" href={`/donations/${donation.id}`}>
+                                  Ver detalhes
+                                </Link>
+                              </div>
                             </div>
                           </div>
                         )

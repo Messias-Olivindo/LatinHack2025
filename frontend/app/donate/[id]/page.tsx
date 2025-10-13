@@ -16,7 +16,7 @@ import { Globe, ArrowLeft, Heart, CheckCircle2, AlertCircle, Loader2, MapPin, Tr
 import { SiteHeader } from "@/components/site-header"
 import { useWallet } from "@/lib/contexts/wallet-context"
 import { organizationsService, type Organization } from "@/lib/services/organizations.service"
-// import { donateWithExtension, ensureSufficientBalance, getTokenInfo, toPlanck, isOrganizationRegistered } from "@/lib/chain"
+import { donateWithExtension, isOrganizationRegistered } from "@/lib/chain"
 import { donationsService } from "@/lib/services/donations.service"
 
 type DonationStatus = "idle" | "processing" | "success" | "error"
@@ -32,6 +32,7 @@ export default function DonatePage() {
   const [status, setStatus] = useState<DonationStatus>("idle")
   const [error, setError] = useState("")
   const [txHash, setTxHash] = useState("")
+  const [donationId, setDonationId] = useState<string | null>(null)
   const [organization, setOrganization] = useState<Organization | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -83,47 +84,48 @@ export default function DonatePage() {
     setStatus("processing")
 
     try {
-      // === MOCK INÍCIO ===
-      // Simula delay da conversão de moeda
-      await new Promise((res) => setTimeout(res, 1000))
+      // 1) Pré-checagem: organização registrada on-chain
+      const registered = await isOrganizationRegistered(selectedAccount.address, organization.wallet_address)
+      if (!registered) {
+        throw new Error("Organização ainda não está registrada on-chain. Tente novamente em instantes.")
+      }
+
+      // 2) Converter para DOT se necessário (para o envio on-chain)
       let amountDot = Number.parseFloat(amount)
       if (currency === "BRL") {
-        // Aqui normalmente você chamaria a API de conversão BRL -> DOT
-        // Exemplo: const data = await fetch(...); amountDot = data.conversion.to.amount
-        amountDot = amountDot / 5 // mock conversão, 1 DOT = 5 BRL
+        try {
+          const sim = await donationsService.simulate(Number.parseFloat(amount), "BRL")
+          amountDot = Number(sim.simulation.conversion.amount_dot)
+        } catch {
+          throw new Error("Falha ao converter BRL→DOT para a transação")
+        }
       }
 
-      // Simula verificação on-chain da organização
-      await new Promise((res) => setTimeout(res, 500))
-      const registered = true // mock: assume que a organização está registrada
-      if (!registered) {
-        throw new Error("Organização não registrada no contrato (mock)")
-      }
+      // 3) Assinar e enviar doação via extensão (on-chain)
+      const hash = await donateWithExtension({
+        fromAddress: selectedAccount.address,
+        toAddress: organization.wallet_address,
+        amountDot,
+        message: message?.trim() ? message.trim() : undefined,
+      })
+      setTxHash(hash)
 
-      // Simula checagem de saldo
-      await new Promise((res) => setTimeout(res, 500))
-      const balanceOk = true // mock: assume saldo suficiente
-      if (!balanceOk) {
-        throw new Error("Saldo insuficiente (mock)")
-      }
+      // 4) Persistir no backend, vinculando o transaction_hash
+      const resp = await donationsService.create({
+        donor_wallet_address: selectedAccount.address,
+        organization_wallet_address: organization.wallet_address,
+        amount: Number.parseFloat(amount),
+        currency: (currency as any) || "BRL",
+        message,
+        anonymous,
+        transaction_hash: hash,
+      })
 
-      // Simula envio da doação para blockchain
-      await new Promise((res) => setTimeout(res, 1500))
-      const mockTxHash = "0xMOCK1234567890ABCDEF" // mock hash da transação
-      // === MOCK FIM ===
-
-      // Simula registro da doação no backend
-      await new Promise((res) => setTimeout(res, 1000))
-      const response = {
-        donation: {
-          transaction_hash: mockTxHash,
-        },
-      }
-
-      setTxHash(response.donation.transaction_hash)
+      setTxHash(resp.donation.transaction_hash)
+      setDonationId(resp.donation.id)
       setStatus("success")
     } catch (err: any) {
-      setError(err.message || "Erro ao processar doação (mock)")
+      setError(err.message || "Erro ao processar doação")
       setStatus("error")
     }
   }
@@ -181,9 +183,16 @@ export default function DonatePage() {
             <div className="bg-muted/50 rounded-lg p-4 mb-8">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Hash da Transação</span>
-                <Button variant="ghost" size="sm" className="h-auto p-0 text-primary hover:bg-transparent">
-                  Ver no Explorer
-                </Button>
+                <div className="flex items-center gap-2">
+                  {donationId && (
+                    <Button variant="outline" size="sm" className="bg-transparent" onClick={() => router.push(`/donations/${donationId}`)}>
+                      Ver detalhes
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" className="h-auto p-0 text-primary hover:bg-transparent" disabled>
+                    Ver no Explorer
+                  </Button>
+                </div>
               </div>
               <p className="text-xs font-mono break-all text-muted-foreground">{txHash}</p>
             </div>
